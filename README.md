@@ -9,6 +9,7 @@
 - 资源合并策略：官方 `0.30.0` 的 Role 与 Project 并集
 - 工作流驱动：`local`
 - 自动更新：关闭，由成员显式执行 `teamai.cmd pull`（Linux/macOS 使用 `teamai pull`）
+- 前端 MCP：默认不注入；由会话按任务自动调用只启用 Context7、Playwright 或 Chrome DevTools 的临时隔离辅助进程
 
 ## 1. 核心使用模型
 
@@ -71,6 +72,9 @@ TeamAI `0.30.0` 会合并当前 Role 与 Project 声明的 namespace。Role 负�
 - TeamAI CLI `0.30.0`
 - 支持的 Agent 工具，例如 Codex
 - 完整使用 GitHub 发布能力时，需要 GitHub CLI `gh`，并完成 `gh auth login`
+- Context7 可匿名使用；个人 API Key 仅用于提高限额，存在时只从当前终端环境读取
+
+普通工作区接入只要求 Node.js 20 或更高版本。Playwright MCP 需要本机 Chrome、Edge 或通过 `PLAYWRIGHT_BROWSER_PATH` 指定的兼容浏览器；Chrome DevTools MCP 还要求 Node.js 满足 `^20.19.0 || ^22.12.0 || >=23`，并安装当前稳定版 Chrome。
 
 安装并确认版本：
 
@@ -243,6 +247,26 @@ teamai.cmd doctor
 - 修改了 `role` 或 `project`。
 - 新建了工作区、独立 clone 或 worktree。
 - 本地投递文件缺失或 Workflow 无法发现。
+
+### 前端 MCP
+
+普通前端 Role 和 Project 不注入 MCP，不向 Codex 持久配置写入 MCP Server，也不让无关会话承担工具 Schema 的 Token 开销。当前会话不能动态增加 MCP 工具；需要时由 `frontend-mcp-session` Skill 自动创建一个只加载指定工具的临时隔离 Codex 辅助进程，取回结果后继续当前会话。
+
+成员不需要先执行命令。直接在会话中说“用 Context7 查询……”“用 Playwright MCP 验证……”或“用 Chrome DevTools MCP 检查……”，Agent 会选择必要工具并自动运行。下面的入口只用于维护和故障排查：
+
+```powershell
+npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-mcp playwright --prompt "验证订单筛选流程"
+```
+
+带 `--prompt` 的入口默认使用 `codex exec --ephemeral --approve-for-me`，并把 Codex 可写根切到一次性临时目录；业务仓库不在可写根中。启动器保留成员已有的认证、模型网关和本地 Plugin 配置解析能力，但在本次进程中禁用其他已启用 MCP、远程 Plugin、浏览器内置工具和 Hooks，只回传最终消息，再通过 Codex `-c` 临时覆盖启用选中的 MCP。非交互辅助模式拒绝 `--` 后的额外 Codex 参数，不能由调用方覆盖工作目录、配置、sandbox 或审批边界。启动器会从本机 Codex Desktop/CLI 中选择支持这些参数的版本，跳过 PATH 上不兼容的旧 CLI；也可用 `CODEX_BIN` 显式指定兼容版本。它不执行 `teamai mcp inject`，不修改 TeamAI Project，也不写入 `~/.codex/config.toml` 或业务仓库 `.codex/config.toml`。辅助进程退出后无需清理。无任务参数或显式传入 `--interactive` 时才进入独立交互会话。
+
+Context7 默认匿名启动。需要更高限额时，在启动命令所在终端预先设置个人 `CONTEXT7_API_KEY`；启动器只引用环境变量名，不把 Key 写入命令、仓库或 Codex 配置文件。
+
+```powershell
+$env:CONTEXT7_API_KEY = Read-Host "Context7 API Key" -MaskInput
+```
+
+团队固定使用 `@playwright/mcp@0.0.86` 和 `chrome-devtools-mcp@1.15.0`，不使用 `@latest`。两者默认使用隔离浏览器配置，不连接成员日常使用且已登录账号的 Chrome。完整触发规则、参数和验证方式见 `docs/frontend/frontend-mcp.md`。
 
 切换角色或项目：
 
@@ -657,10 +681,11 @@ teamai.cmd review --branch <待检查分支> --json
 ```text
 agents/       角色 Agent
 docs/         团队约定、平台画像、项目画像和来源追踪
+env/          团队环境变量与个人 Secret 声明，不存 Secret 值
 learnings/    可复用经验；使用前必须结合当前代码复核
 manifest/     角色和项目 namespace 映射
 rules/        自动注入的强约束与检查规则
-scripts/      工作区场景配置、Node 主入口及 Windows 包装脚本
+scripts/      工作区接入、按会话 MCP 预设、Node 主入口及跨平台启动脚本
 skills/       开发、审查和验证方法
 workflows/    可显式启动的开发、自检和审查流程
 teamai.yaml   团队仓库与投递策略

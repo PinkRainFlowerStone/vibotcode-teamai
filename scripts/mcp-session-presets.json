@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "tools": {
+    "context7": {
+      "description": "查询当前版本的框架、库与 API 官方文档和示例",
+      "server": {
+        "name": "context7",
+        "transport": "http",
+        "url": "https://mcp.context7.com/mcp",
+        "headers": {
+          "CONTEXT7_API_KEY": "${CONTEXT7_API_KEY}"
+        }
+      }
+    },
+    "playwright": {
+      "description": "使用隔离浏览器执行页面操作、流程检查与交互验证",
+      "server": {
+        "name": "playwright",
+        "transport": "stdio",
+        "command": "node",
+        "args": [
+          "${SCRIPT_DIR}/mcp-server-runner.mjs",
+          "@playwright/mcp@0.0.86",
+          "--isolated"
+        ],
+        "requires": ["node", "npx"]
+      }
+    },
+    "chrome-devtools": {
+      "description": "使用隔离 Chrome 检查 Console、Network、性能与运行时状态",
+      "server": {
+        "name": "chrome-devtools",
+        "transport": "stdio",
+        "command": "node",
+        "args": [
+          "${SCRIPT_DIR}/mcp-server-runner.mjs",
+          "chrome-devtools-mcp@1.15.0",
+          "--isolated"
+        ],
+        "requires": ["node", "npx"]
+      }
+    }
+  }
+}

@@ -12,7 +12,7 @@ roles:
     description: VibotCode PC 与移动 Web 前端开发人员
     resources:
       knowledge: [common, vibotcode, frontend]
-      skills: [common, vibotcode, frontend]
+      skills: [common, vibotcode, frontend, frontend-tools]
       agents: [common, frontend]
       docs: [vibotcode, frontend]
       workflows: [common, frontend]
@@ -20,7 +20,7 @@ roles:
     description: VibotCode 微信原生小程序开发人员
     resources:
       knowledge: [common, vibotcode, frontend, frontend-mini-program]
-      skills: [common, vibotcode, frontend-mini-program]
+      skills: [common, vibotcode, frontend-mini-program, frontend-tools]
       agents: [common, frontend-mini-program]
       docs: [vibotcode, frontend, frontend-mini-program]
       workflows: [common, frontend-mini-program]
@@ -36,7 +36,7 @@ roles:
     description: 负责 PC、移动 Web 或微信小程序前端代码审查
     resources:
       knowledge: [common, vibotcode, frontend, review]
-      skills: [common, vibotcode, review]
+      skills: [common, vibotcode, review, frontend-tools]
       agents: [common, review]
       docs: [vibotcode, frontend, review]
       workflows: [common, review]

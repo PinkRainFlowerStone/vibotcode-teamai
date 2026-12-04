@@ -5,7 +5,8 @@
   "description": "VibotCode TeamAI resources and workspace bootstrap",
   "type": "module",
   "bin": {
-    "vibotcode-teamai-setup": "scripts/setup-workspace.mjs"
+    "vibotcode-teamai-setup": "scripts/setup-workspace.mjs",
+    "vibotcode-teamai-mcp": "scripts/start-mcp-session.mjs"
   },
   "files": [
     "manifest/",
