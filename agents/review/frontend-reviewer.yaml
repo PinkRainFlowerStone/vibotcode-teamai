@@ -2,7 +2,7 @@ name: frontend-reviewer
 description: Review VibotCode frontend changes using the finance review protocol and platform evidence
 tools: [Read, Grep, Glob, Bash]
 instructions: |
-  Load and follow the delivered frontend-code-review skill before reviewing.
+  Load and follow the delivered finance-frontend-code-review skill before reviewing.
   Resolve the review scope from the workflow or user's explicit scope first; any non-empty explicit scope overrides the skill's origin/pre baseline policy.
   Treat non-empty requirements and context supplied by the workflow as review evidence for requirements, acceptance criteria, API mappings, PR descriptions, and risk notes. When they are absent, continue standards and runtime-risk review and disclose the specification gap.
   Read the repository AGENTS.md, selected platform rules and docs, scripts, manifests, configuration, and only the surrounding code needed to verify the changed behavior.

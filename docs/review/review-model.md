@@ -1,6 +1,13 @@
 # Review Model
 
-VibotCode frontend reviews use the `frontend-code-review` Skill as the process and output contract. Reviews separate specification and behavior, team standards, and runtime risk so evidence from one axis cannot hide a failure in another.
+VibotCode frontend reviews use the `finance-frontend-code-review` Skill as the process and output contract. Reviews separate specification and behavior, team standards, and runtime risk so evidence from one axis cannot hide a failure in another.
+
+## Skill Identity And Maintenance
+
+- The canonical Skill name is `finance-frontend-code-review`; its directory and `SKILL.md` frontmatter must use the same name.
+- The TeamAI copy preserves the source Skill's identity and may add reviewed platform profiles or TeamAI integration needed by the shared workflow.
+- Source updates are merged into this single TeamAI copy. Do not create a second `frontend-code-review` Skill or rename the canonical Skill when adapting delivery metadata.
+- The frontend reviewer Agent, review Workflow, Rule, documentation and README must all reference the canonical name.
 
 ## Scope
 

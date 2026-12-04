@@ -1,0 +1,43 @@
+{
+  "defaults": {
+    "teamRepo": "git@github.com:PinkRainFlowerStone/vibotcode-teamai.git",
+    "agent": "codex",
+    "provider": "github",
+    "inheritUserScope": true,
+    "teamaiVersion": "0.30.0"
+  },
+  "profiles": [
+    { "id": "common", "name": "通用项目梳理", "role": "common", "project": "vibotcode" },
+    { "id": "frontend-pc-dev", "name": "PC 前端开发", "role": "frontend", "project": "frontend-pc" },
+    { "id": "frontend-mobile-dev", "name": "移动 Web 前端开发", "role": "frontend", "project": "frontend-mobile" },
+    { "id": "frontend-mini-program-dev", "name": "微信小程序开发", "role": "frontend-mini-program", "project": "frontend-mini-program" },
+    { "id": "frontend-pc-review", "name": "PC 前端代码审查", "role": "frontend-review", "project": "frontend-pc" },
+    { "id": "frontend-mobile-review", "name": "移动 Web 前端代码审查", "role": "frontend-review", "project": "frontend-mobile" },
+    { "id": "frontend-mini-program-review", "name": "微信小程序代码审查", "role": "frontend-review", "project": "frontend-mini-program" },
+    { "id": "center-platform-dev", "name": "center-platform 后端开发", "role": "backend", "project": "center-platform" },
+    { "id": "center-gateway-dev", "name": "center-gateway 后端开发", "role": "backend", "project": "center-gateway" },
+    { "id": "center-point-dev", "name": "center-point 后端开发", "role": "backend", "project": "center-point" },
+    { "id": "center-vip-dev", "name": "center-vip 后端开发", "role": "backend", "project": "center-vip" },
+    { "id": "center-manage-dev", "name": "center-manage 后端开发", "role": "backend", "project": "center-manage" },
+    { "id": "center-mall-dev", "name": "center-mall 后端开发", "role": "backend", "project": "center-mall" },
+    { "id": "center-chain-dev", "name": "center-chain 后端开发", "role": "backend", "project": "center-chain" },
+    { "id": "xxl-job-dev", "name": "xxl-job 后端开发", "role": "backend", "project": "xxl-job" },
+    { "id": "center-platform-review", "name": "center-platform 后端代码审查", "role": "backend-review", "project": "center-platform" },
+    { "id": "center-gateway-review", "name": "center-gateway 后端代码审查", "role": "backend-review", "project": "center-gateway" },
+    { "id": "center-point-review", "name": "center-point 后端代码审查", "role": "backend-review", "project": "center-point" },
+    { "id": "center-vip-review", "name": "center-vip 后端代码审查", "role": "backend-review", "project": "center-vip" },
+    { "id": "center-manage-review", "name": "center-manage 后端代码审查", "role": "backend-review", "project": "center-manage" },
+    { "id": "center-mall-review", "name": "center-mall 后端代码审查", "role": "backend-review", "project": "center-mall" },
+    { "id": "center-chain-review", "name": "center-chain 后端代码审查", "role": "backend-review", "project": "center-chain" },
+    { "id": "xxl-job-review", "name": "xxl-job 后端代码审查", "role": "backend-review", "project": "xxl-job" }
+  ],
+  "menu": [
+    { "name": "通用项目梳理", "profile": "common" },
+    { "name": "PC 前端开发", "profile": "frontend-pc-dev" },
+    { "name": "移动 Web 前端开发", "profile": "frontend-mobile-dev" },
+    { "name": "微信小程序开发", "profile": "frontend-mini-program-dev" },
+    { "name": "前端代码审查", "profiles": ["frontend-pc-review", "frontend-mobile-review", "frontend-mini-program-review"] },
+    { "name": "Java 后端开发", "profiles": ["center-platform-dev", "center-gateway-dev", "center-point-dev", "center-vip-dev", "center-manage-dev", "center-mall-dev", "center-chain-dev", "xxl-job-dev"] },
+    { "name": "Java 后端代码审查", "profiles": ["center-platform-review", "center-gateway-review", "center-point-review", "center-vip-review", "center-manage-review", "center-mall-review", "center-chain-review", "xxl-job-review"] }
+  ]
+}

@@ -55,10 +55,12 @@ TeamAI `0.30.0` 会合并当前 Role 与 Project 声明的 namespace。Role 负�
 | 移动 Web 开发 | `frontend` | `frontend-mobile` | Vue 3 开发、移动端约束、前端自检 |
 | 微信小程序开发 | `frontend-mini-program` | `frontend-mini-program` | 原生小程序开发、平台 Agent、小程序自检 |
 | 后端开发 | `backend` | 对应后端项目 | 后端开发、项目约束、开发及自检 Workflow |
-| 前端审查 | `frontend-review` | 对应前端平台 | 前端代码审查 Skill、Reviewer、审查 Workflow |
+| 前端审查 | `frontend-review` | 对应前端平台 | `finance-frontend-code-review`、Reviewer、审查 Workflow |
 | 后端审查 | `backend-review` | 对应后端项目 | 后端代码审查 Skill、Reviewer、审查 Workflow |
 
 `scripts/setup-workspace.ps1` 会拒绝非法组合。由于官方 `0.30.0` 使用 Role 与 Project 并集，小程序开发、前端审查和后端审查均使用独立 Role，Project 只放平台或服务上下文，避免 Web、小程序、开发与审查执行能力跨域投递。
+
+前端审查的规范 Skill 名称固定为 `finance-frontend-code-review`。它保留原始 Skill 的身份、审查协议和输出格式，并在团队副本中补充 PC、移动 Web、小程序平台画像及 TeamAI 调用适配。旧名称 `frontend-code-review` 不再作为别名或第二套 Skill 使用，避免 Agent、Workflow 和成员本地投递出现双份资源。
 
 ## 2. 环境准备
 
@@ -91,66 +93,128 @@ git config --get core.longpaths
 
 ## 3. 首次接入业务仓库
 
-所有命令都应在目标业务仓库根目录执行。
+成员先进入目标业务 Git 仓库的任意子目录。接入入口会自动解析实际 Git 根目录，所有 TeamAI 初始化和资源写入都在该根目录执行，不需要传 workspace 路径。
 
-### 推荐：手工 CLI 接入
+官方 `teamai init` 只接收 Role 和 Project 参数，不会展示 VibotCode 的业务场景菜单，也不会判断二者是否属于合法组合。团队入口使用 `scripts/workspace-profiles.json` 维护唯一组合表，在执行任何 TeamAI 命令前完成选择和校验。
 
-进入业务仓库执行。`teamai.cmd init` 会把团队仓库克隆到 TeamAI 自己的数据目录，普通成员不需要另外克隆本仓库：
+### 统一入口：一行命令接入新 workspace
 
-官方 `0.30.0` 只校验 Role 和 Project 是否分别存在，不校验两者是否属于本手册定义的业务组合，并会直接合并两侧资源。手工接入时必须从“合法组合”表选取；接入后立即用 `roles list` 和 `projects list` 复核。`scripts/setup-workspace.ps1` 仍是唯一会自动拒绝非法组合的辅助入口。
+无论是全新机器首次加入团队，还是已加入成员接入另一个业务仓库，都使用同一条 npx 命令。该入口不依赖任何固定 TeamAI 数据目录。安装好 Git、Node.js 20 和 `teamai-cli@0.30.0`，并配置团队仓库 SSH 权限后，在业务仓库中直接执行：
 
 ```powershell
-cd <业务仓库目录>
-teamai.cmd init "git@github.com:PinkRainFlowerStone/vibotcode-teamai.git" --provider github --role frontend --project frontend-pc --agent codex
-teamai.cmd pull
-teamai.cmd doctor
+npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-setup
 ```
 
-常用参数示例：
+`npx.cmd` 会通过 GitHub 官方 SSH-over-443 地址把团队仓库作为临时、无依赖的 npm package 放入 npm 缓存，然后执行 package 的 `vibotcode-teamai-setup` bin。该地址保持 Git/SSH 获取，不依赖 GitHub HTTPS tarball 或 npm registry 发布。bin 直接指向同一份 `scripts/setup-workspace.mjs`，不会复制场景映射或初始化逻辑。
+
+选择完成后仍由官方 `teamai init` 创建并管理正式 TeamAI checkout。Workspace scope 的 clone 位于 TeamAI 管理的项目隔离数据目录，路径属于内部实现，成员不应查找、复用或依赖该目录中的脚本。删除 npx 的 npm 缓存不会影响已经接入的业务仓库。
+
+如果机器没有 GitHub CLI，首次加入时直接选择 Git Provider：
 
 ```powershell
-# 移动 Web 开发
---role frontend --project frontend-mobile
+npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-setup --provider git
+```
 
-# 微信原生小程序开发
---role frontend-mini-program --project frontend-mini-program
+使用 `npx.cmd` 而不是 `npx`，可避免 Windows PowerShell 因执行策略阻止 `npx.ps1`。命令不会执行未经审查的远程 PowerShell 文本；npm 只从指定 Git 仓库 checkout package，并由本机 Node.js 运行仓库内受版本控制的入口。
+
+### 可选：维护 checkout 的本地入口
+
+只有明确自行克隆并维护本仓库源码的管理员或贡献者，才使用本地 `.cmd` 入口。这里的路径是用户主动维护的源码 checkout，不是 TeamAI workspace init 保证创建的位置：
+
+```powershell
+& "<vibotcode-teamai源码checkout>\scripts\setup-workspace.cmd"
+```
+
+`.cmd` 入口通过 Node.js 运行，不受 PowerShell `.ps1` 执行策略限制。菜单提供：
+
+1. 通用项目梳理。
+2. PC 前端开发。
+3. 移动 Web 前端开发。
+4. 微信小程序开发。
+5. 前端代码审查，再选择 PC、移动 Web 或微信小程序。
+6. Java 后端开发，再选择具体服务。
+7. Java 后端代码审查，再选择具体服务。
+
+输入 `0` 或 `q` 会安全取消，不执行 `init` 或 `pull`。非法输入同样会在执行 TeamAI 前终止并返回非零退出码。
+
+入口默认使用：
+
+- Team repo：`git@github.com:PinkRainFlowerStone/vibotcode-teamai.git`
+- Agent：`codex`
+- Provider：`github`
+- 用户级安全资源继承：开启
+
+Provider `github` 会在初始化前检查 `gh` 是否存在并已认证。机器没有 GitHub CLI 或只需要使用现有 Git/SSH 凭据时，使用：
+
+```powershell
+& "<vibotcode-teamai源码checkout>\scripts\setup-workspace.cmd" --provider git
+```
+
+普通成员不需要维护该 checkout，也不应从 TeamAI 项目隔离数据目录寻找脚本。npx 与可选本地入口接受完全相同的参数，并调用同一 Node 主入口和唯一 JSON 场景映射。
+
+### 非交互和重新配置
+
+自动化环境使用 `--profile`，所有 Profile 仍从同一配置文件读取：
+
+```powershell
+# PC 前端开发
+npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-setup --profile frontend-pc-dev
+
+# 移动 Web 前端审查，只使用 Git/SSH Provider
+npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-setup --profile frontend-mobile-review --provider git
 
 # center-platform 后端开发
---role backend --project center-platform
-
-# PC 前端代码审查
---role frontend-review --project frontend-pc
-
-# center-platform 后端代码审查
---role backend-review --project center-platform
+npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-setup --profile center-platform-dev
 ```
 
-`--agent` 可传入 TeamAI CLI 支持的 Agent ID，多个 Agent 可逗号分隔。`--provider github` 支持 GitHub 集成；只需要拉取资源且没有 GitHub CLI 登录时，可改为 `--provider git`，但不能通过 TeamAI 自动创建 Pull Request。
+查看全部 Profile：
 
-仍可使用脚本完成同样流程；如果 PowerShell 禁止执行 `.ps1`，不要修改执行策略，改用上面的手工命令。
+```powershell
+npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-setup --list-profiles
+```
 
-### 手工接入
+只有明确重新配置已有工作区时才使用 `--reconfigure`。该参数只在此时向 `teamai init` 添加 `--force`：
 
-无法使用脚本时，执行等价命令：
+```powershell
+npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-setup --profile frontend-pc-review --reconfigure
+```
+
+兼容旧自动化的显式 Role/Project 方式仍可使用，但组合必须存在于同一 Profile 配置中，否则入口会拒绝：
+
+```powershell
+npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-setup --role backend-review --project center-platform
+```
+
+`scripts/setup-workspace.ps1` 现在只负责把 PowerShell 参数转发给同一个 Node 入口，不再包含独立组合表。执行策略允许 `.ps1` 时，可继续使用：
+
+```powershell
+& "<vibotcode-teamai源码checkout>\scripts\setup-workspace.ps1" -Profile frontend-pc-dev
+```
+
+### 受限环境手工回退
+
+无法运行团队入口时，可直接执行官方 CLI，但必须自行从“合法组合”表选择 Role/Project。官方 CLI 不会替团队拒绝跨领域组合：
 
 ```powershell
 teamai.cmd init git@github.com:PinkRainFlowerStone/vibotcode-teamai.git `
-  --provider github `
+  --provider git `
   --role frontend `
   --project frontend-pc `
-  --agent codex
-
+  --agent codex `
+  --inherit-user-scope
+teamai.cmd roles set frontend
+teamai.cmd projects set frontend-pc
 teamai.cmd pull
 teamai.cmd doctor
-```
-
-接入后确认当前选择：
-
-```powershell
-teamai.cmd roles list
-teamai.cmd projects list
+teamai.cmd hooks list
 teamai.cmd status
 ```
+
+团队入口成功选择场景后，按以下顺序执行，并在任一步失败时停止：
+
+`init -> roles set -> projects set -> pull -> doctor -> hooks list -> status`
+
+最后会再次显示有效 Role、Project、Provider、Agent 和 workspace root。Codex 用户还必须信任项目与 TeamAI Hooks，并从该业务仓库新建会话，Dashboard 才能按正确工作区归类。
 
 ## 4. Codex 必做配置
 
@@ -482,7 +546,7 @@ teamai.cmd projects add <project-id> `
   --description "项目说明"
 ```
 
-本仓库不允许仅执行命令就直接发布。新增 Role、Project 或 namespace 后，还必须人工检查 `manifest/roles.yaml`、`manifest/projects.yaml`、接入脚本拒绝矩阵、README 组合表和实际 pull 隔离结果。
+本仓库不允许仅执行命令就直接发布。新增 Role、Project 或 namespace 后，还必须人工检查 `manifest/roles.yaml`、`manifest/projects.yaml`、`scripts/workspace-profiles.json`、README 组合表和实际 pull 隔离结果。场景组合只在该 JSON 中维护，Node、CMD 和 PowerShell 入口不得各自复制映射。
 
 前端新增业务仓库时通常不新增 Project，应继续映射到 `frontend-pc`、`frontend-mobile` 或 `frontend-mini-program`。只有出现新的运行平台且现有平台规则不能覆盖时，才评估新增前端 Project。
 
@@ -596,7 +660,7 @@ docs/         团队约定、平台画像、项目画像和来源追踪
 learnings/    可复用经验；使用前必须结合当前代码复核
 manifest/     角色和项目 namespace 映射
 rules/        自动注入的强约束与检查规则
-scripts/      工作区接入脚本
+scripts/      工作区场景配置、Node 主入口及 Windows 包装脚本
 skills/       开发、审查和验证方法
 workflows/    可显式启动的开发、自检和审查流程
 teamai.yaml   团队仓库与投递策略

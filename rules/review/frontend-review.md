@@ -1,6 +1,6 @@
 # VibotCode Frontend Review Gate
 
-- 使用 `frontend-code-review` Skill 作为审查流程和输出协议的唯一来源。
+- 使用 `finance-frontend-code-review` Skill 作为审查流程和输出协议的唯一来源。
 - Workflow 的非空 `scope` 输入或用户显式审查范围优先，并覆盖默认基线；未指定时按 `origin/pre...HEAD` 审查已提交增量，缺少可用 `pre` 基线时再询问用户。
 - Workflow 的非空 `requirements`、`context` 输入用于需求、验收标准、API 映射、PR 描述和风险说明；两者均为空时继续规范与运行风险审查，并披露无法完整验证需求行为的缺口。
 - 先读取目标仓库 `AGENTS.md`、平台规则、平台文档、实际脚本/清单和必要的相邻代码，再判断变更。

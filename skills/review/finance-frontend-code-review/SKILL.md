@@ -1,5 +1,5 @@
 ---
-name: frontend-code-review
+name: finance-frontend-code-review
 description: Review PC Web, mobile Web, and mini-program frontend changes against requirements, repository conventions, and financial middleware standards. Use for 前端代码审查、PR review、权限审查、参数契约检查、性能安全检查和上线前自检；先识别运行端再应用平台规则。Do not use for implementation unless the user also asks to fix findings.
 ---
 

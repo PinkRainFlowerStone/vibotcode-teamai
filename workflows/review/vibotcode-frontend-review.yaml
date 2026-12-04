@@ -12,7 +12,7 @@ steps:
   - id: review
     workspace: read-only
     prompt: |
-      Use $frontend-code-review to perform a read-only review of the requested change.
+      Use $finance-frontend-code-review to perform a read-only review of the requested change.
       Requested review scope: "{{ inputs.scope }}"
       Requirements, acceptance criteria, API mapping, or PR description: "{{ inputs.requirements }}"
       Additional task context or risk notes: "{{ inputs.context }}"
