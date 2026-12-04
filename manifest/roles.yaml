@@ -5,47 +5,45 @@ roles:
     resources:
       knowledge: [common, vibotcode]
       skills: [common, vibotcode]
-      agents: [common]
       docs: [vibotcode]
-      workflows: [common]
   - id: frontend
     description: VibotCode PC 与移动 Web 前端开发人员
     resources:
       knowledge: [common, vibotcode, frontend]
       skills: [common, vibotcode, frontend, frontend-tools]
-      agents: [common, frontend]
+      agents: [frontend]
       docs: [vibotcode, frontend]
-      workflows: [common, frontend]
+      workflows: [frontend]
   - id: frontend-mini-program
     description: VibotCode 微信原生小程序开发人员
     resources:
       knowledge: [common, vibotcode, frontend, frontend-mini-program]
       skills: [common, vibotcode, frontend-mini-program, frontend-tools]
-      agents: [common, frontend-mini-program]
+      agents: [frontend-mini-program]
       docs: [vibotcode, frontend, frontend-mini-program]
-      workflows: [common, frontend-mini-program]
+      workflows: [frontend-mini-program]
   - id: backend
     description: VibotCode Java 后端开发人员
     resources:
       knowledge: [common, vibotcode, backend]
       skills: [common, vibotcode, backend]
-      agents: [common, backend]
+      agents: [backend]
       docs: [vibotcode, backend]
-      workflows: [common, backend]
+      workflows: [backend]
   - id: frontend-review
     description: 负责 PC、移动 Web 或微信小程序前端代码审查
     resources:
       knowledge: [common, vibotcode, frontend, review]
       skills: [common, vibotcode, review, frontend-tools]
-      agents: [common, review]
+      agents: [review]
       docs: [vibotcode, frontend, review]
-      workflows: [common, review]
+      workflows: [review]
   - id: backend-review
     description: 负责 VibotCode Java 后端代码审查与质量门禁
     resources:
       knowledge: [common, vibotcode, backend, backend-review]
       skills: [common, vibotcode, backend-review]
-      agents: [common, backend-review]
+      agents: [backend-review]
       docs: [vibotcode, backend]
-      workflows: [common, backend-review]
+      workflows: [backend-review]
 

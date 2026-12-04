@@ -86,6 +86,24 @@ gh auth status
 
 如果 Windows PowerShell 提示执行 `teamai.ps1` 被禁止，统一使用 `teamai.cmd`，例如 `teamai.cmd pull`。团队当前锁定官方 `0.30.0`，不要单独升级个人 CLI。
 
+### TeamAI 0.30.0 配置约定
+
+- `teamai.yaml` 的 `autoUpdate: false` 是 0.30.0 支持的团队策略，会解析为成员设置中的 `updatePolicy: skip`，不是未知字段。
+- `sessions.publish.attended: ask` 是合法值，也是有人参与会话的默认策略；`unattended: off` 继续阻止无人值守会话自动发布。
+- `manifest/roles.yaml` 和 `manifest/projects.yaml` 顶层 `version: 1` 是当前 manifest schema，必须保留。
+- `agentsmd/` 是 TeamAI 支持的共享指令目录，状态中归类为 `claudemd`，通过会话 Hook 注入工具上下文，不作为普通 Rule 或 Doc 文件复制。
+- `teamai.cmd projects list` 在 0.30.0 没有 `--json` 参数；验收项目清单时使用普通输出和 `npm run validate:teamai`。
+
+### CLI 版本升级流程
+
+团队升级 TeamAI CLI 时必须统一进行，禁止成员单独先升级：
+
+1. 在独立维护分支更新 `scripts/workspace-profiles.json` 的 `defaults.teamaiVersion`，并同步 README 与兼容性文档。
+2. 管理员安装候选版本，运行 `npm run check` 和 `teamai.cmd review --branch <分支> --json`。
+3. 在隔离 HOME 和临时业务仓库中至少验证一个前端、一个小程序、一个后端和一个审查 Profile 的 `init -> pull -> doctor`。
+4. 合并发布后通知成员安装同一精确版本，再执行 `teamai.cmd pull --force`、`teamai.cmd doctor` 并新开会话。
+5. 确认 Dashboard、Hooks、Workflow 和按需 MCP 行为没有回归后，才更新团队基线说明。
+
 macOS Terminal 使用：
 
 ```bash
@@ -615,7 +633,7 @@ TeamAI `0.30.0` 可以为声明 `invoke: allow` 或 `invoke: ask` 的 Workflow �
 新资源或资源修改至少完成以下检查：
 
 1. 名称、目录、frontmatter 和内部引用有效。
-2. namespace 已被对应 Role 或 Project 声明。
+2. 执行 `npm run check`，确认 namespace、目录、Profile、跨平台脚本和 MCP 预设一致。
 3. 合法组合能拉取资源，错误组合不能获得执行能力。
 4. Workflow 能解析，输入、Agent 和输出绑定正确。
 5. 没有凭据、内部地址、个人信息或项目专属业务字段泄漏到通用资源。
@@ -706,12 +724,16 @@ teamai.cmd review --branch <待检查分支> --json
 
 `docs/vibotcode/resource-provenance.md`
 
+TeamAI 0.30.0 的配置验收结论记录在：
+
+`docs/vibotcode/teamai-v030-acceptance.md`
+
 ## 14. 仓库目录
 
 ```text
 agents/       角色 Agent
+agentsmd/     通过 Session Hook 注入的共享工作协议与项目上下文
 docs/         团队约定、平台画像、项目画像和来源追踪
-env/          团队环境变量与个人 Secret 声明，不存 Secret 值
 learnings/    可复用经验；使用前必须结合当前代码复核
 manifest/     角色和项目 namespace 映射
 rules/        自动注入的强约束与检查规则

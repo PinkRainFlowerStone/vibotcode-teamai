@@ -7,9 +7,7 @@ projects:
       knowledge: [common, vibotcode]
       skills: [common, vibotcode]
       learnings: []
-      agents: [common]
       docs: [vibotcode]
-      workflows: [common]
   - id: frontend-pc
     name: 前端 PC 端
     description: 桌面管理、运营、配置和数据工作台类前端

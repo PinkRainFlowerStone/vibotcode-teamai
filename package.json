@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/platform-runtime.test.mjs",
-    "check": "npm run test && node scripts/setup-workspace.mjs --list-profiles && node scripts/start-mcp-session.mjs --validate"
+    "validate:teamai": "node scripts/validate-teamai-config.mjs",
+    "check": "npm run test && npm run validate:teamai && node scripts/setup-workspace.mjs --list-profiles && node scripts/start-mcp-session.mjs --validate"
   },
   "bin": {
     "vibotcode-teamai-setup": "scripts/setup-workspace.mjs",
