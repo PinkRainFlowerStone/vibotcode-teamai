@@ -7,11 +7,14 @@ import readline from 'node:readline/promises';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+import { detectRuntimePlatform, platformCommand } from './platform-runtime.mjs';
+
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const teamRepoRoot = path.resolve(scriptDir, '..');
 const profilesPath = path.join(scriptDir, 'workspace-profiles.json');
 const rolesManifestPath = path.join(teamRepoRoot, 'manifest', 'roles.yaml');
 const projectsManifestPath = path.join(teamRepoRoot, 'manifest', 'projects.yaml');
+const runtimePlatform = detectRuntimePlatform();
 
 function fail(message, exitCode = 1) {
   console.error(`Error: ${message}`);
@@ -168,9 +171,9 @@ function printHelp() {
   console.log(`VibotCode TeamAI workspace setup
 
 Usage:
-  setup-workspace.cmd
-  setup-workspace.cmd --profile <id> [options]
-  setup-workspace.cmd --role <role> --project <project> [options]
+  vibotcode-teamai-setup
+  vibotcode-teamai-setup --profile <id> [options]
+  node scripts/setup-workspace.mjs --role <role> --project <project> [options]
 
 Options:
   --profile <id>              Select a validated team scenario without prompts
@@ -197,7 +200,7 @@ function run(command, args, { cwd, capture = false, allowFailure = false } = {})
   let executableArgs = args;
   let windowsVerbatimArguments = false;
 
-  if (process.platform === 'win32' && /\.cmd$/i.test(command)) {
+  if (runtimePlatform.isWindows && /\.cmd$/i.test(command)) {
     const quote = (value) => `"${String(value).replace(/"/g, '""')}"`;
     executable = process.env.ComSpec || 'cmd.exe';
     const commandText = [quote(command), ...args.map(quote)].join(' ');
@@ -244,13 +247,15 @@ function resolveWorkspaceRoot() {
 }
 
 function samePath(left, right) {
-  const normalize = (value) => path.resolve(value).replace(/[\\/]+$/, '').toLowerCase();
+  const normalize = (value) => {
+    const resolved = fs.realpathSync.native(path.resolve(value)).replace(/[\\/]+$/, '');
+    return runtimePlatform.isWindows ? resolved.toLowerCase() : resolved;
+  };
   return normalize(left) === normalize(right);
 }
 
 function commandAvailable(command, cwd) {
-  const locator = process.platform === 'win32' ? 'where' : 'which';
-  const result = run(locator, [command], { cwd, capture: true, allowFailure: true });
+  const result = run(runtimePlatform.locatorCommand, [command], { cwd, capture: true, allowFailure: true });
   return result.status === 0;
 }
 
@@ -272,7 +277,7 @@ function runPreflight(workspaceRoot, options, config, selectedProfile) {
     fail('Git is required but was not found on PATH.');
   }
 
-  const teamaiCommand = process.platform === 'win32' ? 'teamai.cmd' : 'teamai';
+  const teamaiCommand = platformCommand('teamai', runtimePlatform.id);
   if (!commandAvailable(teamaiCommand, workspaceRoot)) {
     fail(`TeamAI CLI ${config.defaults.teamaiVersion} is required but '${teamaiCommand}' was not found on PATH.`);
   }
@@ -281,7 +286,7 @@ function runPreflight(workspaceRoot, options, config, selectedProfile) {
     fail(`TeamAI CLI ${config.defaults.teamaiVersion} is required; current version is ${installedVersion || 'unknown'}.`);
   }
 
-  if (process.platform === 'win32') {
+  if (runtimePlatform.isWindows) {
     const longPaths = run('git', ['config', '--get', 'core.longpaths'], {
       cwd: workspaceRoot,
       capture: true,
@@ -302,6 +307,7 @@ function runPreflight(workspaceRoot, options, config, selectedProfile) {
     }
   }
 
+  console.log(`Detected platform: ${runtimePlatform.label} (${runtimePlatform.id})`);
   console.log(`Workspace root: ${workspaceRoot}`);
   console.log(`Selected profile: ${selectedProfile.id} (${selectedProfile.name})`);
   console.log(`Role: ${selectedProfile.role}`);
@@ -421,7 +427,7 @@ if (options.profile) {
 
 const workspaceRoot = resolveWorkspaceRoot();
 runPreflight(workspaceRoot, options, config, selectedProfile);
-const teamaiCommand = process.platform === 'win32' ? 'teamai.cmd' : 'teamai';
+const teamaiCommand = platformCommand('teamai', runtimePlatform.id);
 const commands = buildCommands(options, selectedProfile, teamaiCommand);
 
 if (options.dryRun) {

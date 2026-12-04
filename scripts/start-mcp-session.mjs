@@ -7,9 +7,12 @@ import process from 'node:process';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
+import { detectRuntimePlatform, platformCommand } from './platform-runtime.mjs';
+
 const scriptPath = fileURLToPath(import.meta.url);
 const scriptDir = path.dirname(scriptPath);
 const presetsPath = path.join(scriptDir, 'mcp-session-presets.json');
+const runtimePlatform = detectRuntimePlatform();
 
 function fail(message, exitCode = 1) {
   console.error(`Error: ${message}`);
@@ -137,7 +140,7 @@ function run(command, args, { cwd, capture = false, allowFailure = false, ignore
   let executableArgs = args;
   let windowsVerbatimArguments = false;
 
-  if (process.platform === 'win32' && /\.cmd$/i.test(command)) {
+  if (runtimePlatform.isWindows && /\.cmd$/i.test(command)) {
     const quote = (value) => `"${String(value).replace(/"/g, '""')}"`;
     executable = process.env.ComSpec || 'cmd.exe';
     const commandText = [quote(command), ...args.map(quote)].join(' ');
@@ -165,13 +168,11 @@ function run(command, args, { cwd, capture = false, allowFailure = false, ignore
 }
 
 function commandAvailable(command, cwd) {
-  const locator = process.platform === 'win32' ? 'where.exe' : 'which';
-  return run(locator, [command], { cwd, capture: true, allowFailure: true }).status === 0;
+  return run(runtimePlatform.locatorCommand, [command], { cwd, capture: true, allowFailure: true }).status === 0;
 }
 
 function commandPaths(command, cwd) {
-  const locator = process.platform === 'win32' ? 'where.exe' : 'which';
-  const result = run(locator, [command], { cwd, capture: true, allowFailure: true });
+  const result = run(runtimePlatform.locatorCommand, [command], { cwd, capture: true, allowFailure: true });
   if (result.status !== 0) return [];
   return result.stdout.split(/\r?\n/u).map((value) => value.trim()).filter(Boolean);
 }
@@ -179,7 +180,7 @@ function commandPaths(command, cwd) {
 function selectCodexCommand(workspaceRoot, nonInteractive) {
   const candidates = [];
   if (process.env.CODEX_BIN) candidates.push(process.env.CODEX_BIN);
-  if (process.platform === 'win32') {
+  if (runtimePlatform.isWindows) {
     candidates.push(...commandPaths('codex.exe', workspaceRoot));
     candidates.push(...commandPaths('codex.cmd', workspaceRoot));
     candidates.push(...commandPaths('codex', workspaceRoot));
@@ -228,7 +229,7 @@ function chromeAvailable(workspaceRoot) {
   const configured = process.env.CHROME_PATH;
   if (configured && fs.existsSync(configured)) return true;
 
-  if (process.platform === 'win32') {
+  if (runtimePlatform.isWindows) {
     const candidates = [
       process.env.PROGRAMFILES,
       process.env['PROGRAMFILES(X86)'],
@@ -236,7 +237,7 @@ function chromeAvailable(workspaceRoot) {
     ].filter(Boolean).map((root) => path.join(root, 'Google', 'Chrome', 'Application', 'chrome.exe'));
     return candidates.some((candidate) => fs.existsSync(candidate)) || commandAvailable('chrome.exe', workspaceRoot);
   }
-  if (process.platform === 'darwin') {
+  if (runtimePlatform.isMacOS) {
     return fs.existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
   }
   return ['google-chrome-stable', 'google-chrome', 'chromium', 'chromium-browser']
@@ -247,7 +248,7 @@ function playwrightBrowserExecutable(workspaceRoot) {
   const configured = process.env.PLAYWRIGHT_BROWSER_PATH;
   if (configured && fs.existsSync(configured)) return path.resolve(configured);
 
-  if (process.platform === 'win32') {
+  if (runtimePlatform.isWindows) {
     const roots = [
       process.env.PROGRAMFILES,
       process.env['PROGRAMFILES(X86)'],
@@ -259,7 +260,7 @@ function playwrightBrowserExecutable(workspaceRoot) {
     ]);
     return candidates.find((candidate) => fs.existsSync(candidate)) || null;
   }
-  if (process.platform === 'darwin') {
+  if (runtimePlatform.isMacOS) {
     const candidates = [
       '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
       '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge'
@@ -398,7 +399,9 @@ function validateEnvironment(options, presets, workspaceRoot, playwrightExecutab
   for (const tool of options.tools) {
     const server = presets.tools[tool].server;
     for (const requirement of server.requires || []) {
-      const command = process.platform === 'win32' && requirement === 'npx' ? 'npx.cmd' : requirement;
+      const command = requirement === 'npx'
+        ? platformCommand('npx', runtimePlatform.id)
+        : requirement;
       if (!commandAvailable(command, workspaceRoot)) {
         fail(`MCP tool '${tool}' requires '${requirement}' on PATH.`);
       }
@@ -510,6 +513,7 @@ if (nonInteractive) {
   if (options.prompt !== null) codexArgs.push(options.prompt);
 }
 
+console.log(`Detected platform: ${runtimePlatform.label} (${runtimePlatform.id})`);
 console.log(`Selected MCP tools: ${options.tools.join(', ')}`);
 console.log(`Mode: ${nonInteractive ? 'non-interactive isolated helper' : 'interactive session'}`);
 if (options.dryRun) {

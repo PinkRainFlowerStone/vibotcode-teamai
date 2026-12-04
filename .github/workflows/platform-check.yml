@@ -1,0 +1,37 @@
+name: Platform check
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - windows-latest
+          - macos-latest
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - run: npm run check
+      - name: Check npm bin entry
+        run: npm exec --yes --package . -- vibotcode-teamai-setup --list-profiles
+      - name: Check Windows wrapper
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: scripts\setup-workspace.cmd --list-profiles
+      - name: Check macOS wrapper
+        if: runner.os == 'macOS'
+        run: sh scripts/setup-workspace.sh --list-profiles

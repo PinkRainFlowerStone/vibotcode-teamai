@@ -4,6 +4,10 @@
   "private": true,
   "description": "VibotCode TeamAI resources and workspace bootstrap",
   "type": "module",
+  "scripts": {
+    "test": "node --test tests/platform-runtime.test.mjs",
+    "check": "npm run test && node scripts/setup-workspace.mjs --list-profiles && node scripts/start-mcp-session.mjs --validate"
+  },
   "bin": {
     "vibotcode-teamai-setup": "scripts/setup-workspace.mjs",
     "vibotcode-teamai-mcp": "scripts/start-mcp-session.mjs"

@@ -76,7 +76,7 @@ TeamAI `0.30.0` 会合并当前 Role 与 Project 声明的 namespace。Role 负�
 
 普通工作区接入只要求 Node.js 20 或更高版本。Playwright MCP 需要本机 Chrome、Edge 或通过 `PLAYWRIGHT_BROWSER_PATH` 指定的兼容浏览器；Chrome DevTools MCP 还要求 Node.js 满足 `^20.19.0 || ^22.12.0 || >=23`，并安装当前稳定版 Chrome。
 
-安装并确认版本：
+安装并确认版本。Windows PowerShell 使用：
 
 ```powershell
 npm install -g teamai-cli@0.30.0
@@ -85,6 +85,18 @@ gh auth status
 ```
 
 如果 Windows PowerShell 提示执行 `teamai.ps1` 被禁止，统一使用 `teamai.cmd`，例如 `teamai.cmd pull`。团队当前锁定官方 `0.30.0`，不要单独升级个人 CLI。
+
+macOS Terminal 使用：
+
+```bash
+npm install -g teamai-cli@0.30.0
+teamai --version
+gh auth status
+```
+
+团队接入和 MCP 入口的核心逻辑均由 Node.js 执行，并通过 `process.platform` 自动识别 Windows、macOS 和其他 Unix 环境。Windows 自动选择 `teamai.cmd`、`npx.cmd` 和 `where.exe`；macOS 自动选择 `teamai`、`npx` 和 `which`。Windows 的 Git 长路径检查不会在 macOS 上执行。
+
+下文未重复列出双平台版本的命令以 Windows PowerShell 为例；在 macOS Terminal 中将 `teamai.cmd` 替换为 `teamai`、`npx.cmd` 替换为 `npx`，其余参数保持不变。
 
 Windows 成员首次接入前必须启用 Git 长路径支持，否则 TeamAI 数据目录叠加 Skill、Rule 的多级目录后可能导致 clone 或 checkout 失败：
 
@@ -103,13 +115,21 @@ git config --get core.longpaths
 
 ### 统一入口：一行命令接入新 workspace
 
-无论是全新机器首次加入团队，还是已加入成员接入另一个业务仓库，都使用同一条 npx 命令。该入口不依赖任何固定 TeamAI 数据目录。安装好 Git、Node.js 20 和 `teamai-cli@0.30.0`，并配置团队仓库 SSH 权限后，在业务仓库中直接执行：
+无论是全新机器首次加入团队，还是已加入成员接入另一个业务仓库，都使用同一个 `vibotcode-teamai-setup` Node 入口。该入口不依赖任何固定 TeamAI 数据目录。安装好 Git、Node.js 20 和 `teamai-cli@0.30.0`，并配置团队仓库 SSH 权限后，在业务仓库中直接执行。
+
+Windows PowerShell：
 
 ```powershell
 npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-setup
 ```
 
-`npx.cmd` 会通过 GitHub 官方 SSH-over-443 地址把团队仓库作为临时、无依赖的 npm package 放入 npm 缓存，然后执行 package 的 `vibotcode-teamai-setup` bin。该地址保持 Git/SSH 获取，不依赖 GitHub HTTPS tarball 或 npm registry 发布。bin 直接指向同一份 `scripts/setup-workspace.mjs`，不会复制场景映射或初始化逻辑。
+macOS Terminal：
+
+```bash
+npx --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-setup
+```
+
+`npx.cmd`（Windows）或 `npx`（macOS）会通过 GitHub 官方 SSH-over-443 地址把团队仓库作为临时、无依赖的 npm package 放入 npm 缓存，然后执行 package 的 `vibotcode-teamai-setup` bin。该地址保持 Git/SSH 获取，不依赖 GitHub HTTPS tarball 或 npm registry 发布。bin 直接指向同一份 `scripts/setup-workspace.mjs`，不会复制场景映射或初始化逻辑。
 
 选择完成后仍由官方 `teamai init` 创建并管理正式 TeamAI checkout。Workspace scope 的 clone 位于 TeamAI 管理的项目隔离数据目录，路径属于内部实现，成员不应查找、复用或依赖该目录中的脚本。删除 npx 的 npm 缓存不会影响已经接入的业务仓库。
 
@@ -123,13 +143,23 @@ npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vi
 
 ### 可选：维护 checkout 的本地入口
 
-只有明确自行克隆并维护本仓库源码的管理员或贡献者，才使用本地 `.cmd` 入口。这里的路径是用户主动维护的源码 checkout，不是 TeamAI workspace init 保证创建的位置：
+只有明确自行克隆并维护本仓库源码的管理员或贡献者，才使用本地包装入口。这里的路径是用户主动维护的源码 checkout，不是 TeamAI workspace init 保证创建的位置。
+
+Windows PowerShell：
 
 ```powershell
 & "<vibotcode-teamai源码checkout>\scripts\setup-workspace.cmd"
 ```
 
-`.cmd` 入口通过 Node.js 运行，不受 PowerShell `.ps1` 执行策略限制。菜单提供：
+macOS Terminal：
+
+```bash
+sh "<vibotcode-teamai源码checkout>/scripts/setup-workspace.sh"
+```
+
+两个包装入口都只负责启动同一个 `setup-workspace.mjs`；操作系统判断、场景校验和 TeamAI 命令生成不会在包装脚本中重复维护。`.cmd` 入口不受 PowerShell `.ps1` 执行策略限制。菜单提供：
+
+仓库的 `Platform check` CI 会在 `windows-latest` 和 `macos-latest` 上分别运行共享检查，并实际启动 npm bin 入口以及对应的 `.cmd`、`.sh` 包装入口。跨平台入口调整必须保持该矩阵通过。
 
 1. 通用项目梳理。
 2. PC 前端开发。
