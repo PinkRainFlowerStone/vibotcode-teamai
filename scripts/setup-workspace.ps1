@@ -38,7 +38,7 @@ if ($Role) {
 }
 if ($NoInheritUserScope) {
   $arguments += '--no-inherit-user-scope'
-} else {
+} elseif ($InheritUserScope) {
   $arguments += '--inherit-user-scope'
 }
 if ($Reconfigure) {

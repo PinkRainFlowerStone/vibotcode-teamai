@@ -3,8 +3,8 @@
     "teamRepo": "git@github.com:PinkRainFlowerStone/vibotcode-teamai.git",
     "agent": "codex",
     "provider": "github",
-    "inheritUserScope": true,
-    "teamaiVersion": "0.30.0"
+    "inheritUserScope": "auto",
+    "teamaiVersion": "0.31.0"
   },
   "profiles": [
     { "id": "common", "name": "通用项目梳理", "role": "common", "project": "vibotcode" },

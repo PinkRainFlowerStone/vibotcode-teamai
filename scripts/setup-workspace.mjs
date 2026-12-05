@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import readline from 'node:readline/promises';
@@ -8,6 +9,13 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { detectRuntimePlatform, platformCommand } from './platform-runtime.mjs';
+import {
+  findActiveWorkspacePartition,
+  parseDoctorReport,
+  resolveUserScopeInheritance,
+  validateDoctorReport,
+  validateRecallCheck
+} from './workspace-validation.mjs';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const teamRepoRoot = path.resolve(scriptDir, '..');
@@ -104,7 +112,7 @@ function parseArgs(argv, defaults) {
     teamRepo: defaults.teamRepo,
     agent: defaults.agent,
     provider: defaults.provider,
-    inheritUserScope: defaults.inheritUserScope !== false,
+    inheritUserScope: defaults.inheritUserScope ?? 'auto',
     reconfigure: false,
     dryRun: false,
     listProfiles: false,
@@ -132,10 +140,10 @@ function parseArgs(argv, defaults) {
     }
     switch (argument) {
       case '--inherit-user-scope':
-        options.inheritUserScope = true;
+        options.inheritUserScope = 'always';
         break;
       case '--no-inherit-user-scope':
-        options.inheritUserScope = false;
+        options.inheritUserScope = 'never';
         break;
       case '--reconfigure':
         options.reconfigure = true;
@@ -182,7 +190,7 @@ Options:
   --team-repo <url>           Override the team repository
   --agent <id[,id]>           Agent tool(s), default: codex
   --provider <github|git>      Provider, default: github
-  --inherit-user-scope        Inherit safe user-scope resources (default)
+  --inherit-user-scope        Inherit user resources when a valid user scope exists
   --no-inherit-user-scope     Disable user-scope inheritance
   --reconfigure               Pass --force to init for an existing workspace
   --dry-run                   Validate and print commands without executing TeamAI
@@ -259,7 +267,7 @@ function commandAvailable(command, cwd) {
   return result.status === 0;
 }
 
-function runPreflight(workspaceRoot, options, config, selectedProfile) {
+function runPreflight(workspaceRoot, options, config, selectedProfile, inheritance) {
   if (samePath(workspaceRoot, teamRepoRoot)) {
     fail('The TeamAI resource repository cannot be initialized as a business workspace. Run the command from the target business repository.');
   }
@@ -314,6 +322,8 @@ function runPreflight(workspaceRoot, options, config, selectedProfile) {
   console.log(`Project: ${selectedProfile.project}`);
   console.log(`Provider: ${options.provider}`);
   console.log(`Agent: ${options.agent}`);
+  console.log(`User scope inheritance: ${inheritance.enabled ? 'enabled' : 'disabled'}`);
+  console.log(inheritance.notice);
 }
 
 async function selectProfile(config, profileMap) {
@@ -364,7 +374,7 @@ async function selectProfile(config, profileMap) {
   }
 }
 
-function buildCommands(options, profile, teamaiCommand) {
+function buildCommands(options, profile, teamaiCommand, inheritance) {
   const initArgs = [
     'init',
     options.teamRepo,
@@ -372,7 +382,7 @@ function buildCommands(options, profile, teamaiCommand) {
     '--role', profile.role,
     '--project', profile.project,
     '--agent', options.agent,
-    options.inheritUserScope ? '--inherit-user-scope' : '--no-inherit-user-scope'
+    inheritance.enabled ? '--inherit-user-scope' : '--no-inherit-user-scope'
   ];
   if (options.reconfigure) {
     initArgs.push('--force');
@@ -382,9 +392,11 @@ function buildCommands(options, profile, teamaiCommand) {
     [teamaiCommand, ['roles', 'set', profile.role]],
     [teamaiCommand, ['projects', 'set', profile.project]],
     [teamaiCommand, ['pull']],
-    [teamaiCommand, ['doctor']],
+    [teamaiCommand, ['doctor', '--json']],
     [teamaiCommand, ['hooks', 'list']],
     [teamaiCommand, ['status']],
+    [teamaiCommand, ['status', '--all']],
+    [teamaiCommand, ['recall', '--check', `${profile.name} ${profile.project} project module entry architecture`]],
     [teamaiCommand, ['roles', 'list']],
     [teamaiCommand, ['projects', 'list']]
   ];
@@ -426,9 +438,10 @@ if (options.profile) {
 }
 
 const workspaceRoot = resolveWorkspaceRoot();
-runPreflight(workspaceRoot, options, config, selectedProfile);
+const inheritance = resolveUserScopeInheritance(options.inheritUserScope, os.homedir());
+runPreflight(workspaceRoot, options, config, selectedProfile, inheritance);
 const teamaiCommand = platformCommand('teamai', runtimePlatform.id);
-const commands = buildCommands(options, selectedProfile, teamaiCommand);
+const commands = buildCommands(options, selectedProfile, teamaiCommand, inheritance);
 
 if (options.dryRun) {
   console.log('Dry run: no TeamAI command will be executed.');
@@ -438,7 +451,59 @@ if (options.dryRun) {
   process.exit(0);
 }
 
-for (const [command, args] of commands) {
+for (const [command, args] of commands.slice(0, 4)) {
+  console.log(`\n> ${commandLine(command, args)}`);
+  run(command, args, { cwd: workspaceRoot });
+}
+
+const doctorCommand = commands[4];
+console.log(`\n> ${commandLine(...doctorCommand)}`);
+const doctorResult = run(doctorCommand[0], doctorCommand[1], {
+  cwd: workspaceRoot,
+  capture: true,
+  allowFailure: true
+});
+const doctorOutput = `${doctorResult.stdout || ''}${doctorResult.stderr || ''}`.trim();
+if (doctorOutput) console.log(doctorOutput);
+let doctorReport;
+try {
+  doctorReport = parseDoctorReport(doctorOutput);
+} catch (error) {
+  fail(error.message);
+}
+const doctorProblems = validateDoctorReport(doctorReport);
+if (doctorResult.status !== 0 || doctorProblems.length > 0) {
+  fail(`TeamAI doctor validation failed: ${doctorProblems.join('; ') || `exit code ${doctorResult.status}`}.`);
+}
+
+for (const [command, args] of commands.slice(5, 7)) {
+  console.log(`\n> ${commandLine(command, args)}`);
+  run(command, args, { cwd: workspaceRoot });
+}
+
+const statusAllCommand = commands[7];
+console.log(`\n> ${commandLine(...statusAllCommand)}`);
+const statusAllOutput = capture(statusAllCommand[0], statusAllCommand[1], workspaceRoot);
+console.log(statusAllOutput);
+let activePartition;
+try {
+  activePartition = findActiveWorkspacePartition(statusAllOutput, workspaceRoot, runtimePlatform.id);
+} catch (error) {
+  fail(`TeamAI partition validation failed: ${error.message}`);
+}
+
+const recallCommand = commands[8];
+console.log(`\n> ${commandLine(...recallCommand)}`);
+const recallOutput = capture(recallCommand[0], recallCommand[1], workspaceRoot);
+console.log(recallOutput);
+let recallResult;
+try {
+  recallResult = validateRecallCheck(recallOutput);
+} catch (error) {
+  fail(`TeamAI recall validation failed: ${error.message}`);
+}
+
+for (const [command, args] of commands.slice(9)) {
   console.log(`\n> ${commandLine(command, args)}`);
   run(command, args, { cwd: workspaceRoot });
 }
@@ -449,6 +514,8 @@ console.log(`Role: ${selectedProfile.role}`);
 console.log(`Project: ${selectedProfile.project}`);
 console.log(`Provider: ${options.provider}`);
 console.log(`Agent: ${options.agent}`);
+console.log(`Partition: ${activePartition.slug} [${activePartition.state}]`);
+console.log(`Recall smoke check: ${recallResult}`);
 if (options.agent.split(',').map((value) => value.trim()).includes('codex')) {
   console.log('Next: trust this repository and the TeamAI hooks in Codex, then open a new session from this repository.');
 }

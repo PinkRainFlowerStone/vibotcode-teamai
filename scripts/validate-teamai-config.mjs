@@ -26,7 +26,7 @@ function parseManifest(relativePath, collection) {
   const source = path.join(root, relativePath);
   const lines = fs.readFileSync(source, 'utf8').split(/\r?\n/u);
   if (lines[0]?.trim() !== 'version: 1') {
-    fail(`${relativePath} must start with version: 1 for TeamAI CLI 0.30.0.`);
+    fail(`${relativePath} must start with version: 1 for TeamAI CLI 0.31.0.`);
   }
   if (!lines.some((line) => line.trim() === `${collection}:`)) {
     fail(`${relativePath} does not declare ${collection}.`);
@@ -97,7 +97,8 @@ for (const [axis, resourceRoots] of Object.entries(axes)) {
       fail(`${axis} namespace '${namespace}' has no matching directory under ${resourceRoots.join(' or ')}.`);
     }
   }
-  const existing = new Set(resourceRoots.flatMap((resourceRoot) => directories(resourceRoot)));
+  const existing = new Set(resourceRoots.flatMap((resourceRoot) => directories(resourceRoot)
+    .filter((namespace) => !(resourceRoot === 'rules' && namespace === 'teamai-recall'))));
   for (const namespace of existing) {
     if (!declared.has(namespace)) {
       fail(`${resourceRoots.join('/')} namespace '${namespace}' is not declared by any role or project on axis '${axis}'.`);
@@ -132,8 +133,21 @@ for (const item of profilesConfig.menu ?? []) {
   }
 }
 
-if (profilesConfig.defaults?.teamaiVersion !== '0.30.0') {
-  fail('workspace-profiles.json must lock teamaiVersion to 0.30.0.');
+if (profilesConfig.defaults?.teamaiVersion !== '0.31.0') {
+  fail('workspace-profiles.json must lock teamaiVersion to 0.31.0.');
+}
+
+const recallRulePath = path.join(root, 'rules', 'teamai-recall', 'RULE.md');
+if (!fs.existsSync(recallRulePath)) {
+  fail('TeamAI 0.31.0 recall override must provide rules/teamai-recall/RULE.md.');
+} else {
+  const recallRule = fs.readFileSync(recallRulePath, 'utf8');
+  for (const required of ['Nothing was searched:', 'Recall skips the older index']) {
+    if (!recallRule.includes(required)) fail(`rules/teamai-recall/RULE.md must contain '${required}'.`);
+  }
+  if (recallRule.includes('${TEAMAI_RULE_DIR}') || recallRule.includes('{{')) {
+    fail('rules/teamai-recall/RULE.md must be delivered as plain text without template variables.');
+  }
 }
 
 if (process.exitCode) process.exit();

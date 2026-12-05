@@ -2,11 +2,13 @@
 
 本仓库是 VibotCode 团队的 TeamAI 资源仓库。它通过 `teamai-cli` 向业务仓库投递 Rules、Skills、Agents、Docs、Learnings 和 Workflows，使开发、检查与代码审查使用同一套团队约束。
 
+面向成员的离线图形化手册位于 `docs/vibotcode/vibotcode-teamai-operation-manual.html`，可直接用浏览器打开；本 README 是同一流程的可审查文本版本。
+
 当前基线：
 
-- TeamAI CLI：官方正式版 `0.30.0`
+- TeamAI CLI：官方正式版 `0.31.0`
 - 团队仓库：`git@github.com:PinkRainFlowerStone/vibotcode-teamai.git`
-- 资源合并策略：官方 `0.30.0` 的 Role 与 Project 并集
+- 资源合并策略：官方 `0.31.0` 的 Role 与 Project 并集
 - 工作流驱动：`local`
 - 自动更新：关闭，由成员显式执行 `teamai.cmd pull`（Linux/macOS 使用 `teamai pull`）
 - 前端 MCP：默认不注入；由会话按任务自动调用只启用 Context7、Playwright 或 Chrome DevTools 的临时隔离辅助进程
@@ -18,7 +20,7 @@
 1. 一个 `role`：决定允许使用的能力上限。
 2. 一个 `project`：决定当前业务领域或前端运行平台。
 
-TeamAI `0.30.0` 会合并当前 Role 与 Project 声明的 namespace。Role 负责职责能力，Project 负责平台或服务上下文；两者不是交集授权，因此清单必须避免把另一领域的 Skill、Agent 或 Workflow 放入 Project。
+TeamAI `0.31.0` 会合并当前 Role 与 Project 声明的 namespace。Role 负责职责能力，Project 负责平台或服务上下文；两者不是交集授权，因此清单必须避免把另一领域的 Skill、Agent 或 Workflow 放入 Project。
 
 ### 角色
 
@@ -59,7 +61,7 @@ TeamAI `0.30.0` 会合并当前 Role 与 Project 声明的 namespace。Role 负�
 | 前端审查 | `frontend-review` | 对应前端平台 | `finance-frontend-code-review`、Reviewer、审查 Workflow |
 | 后端审查 | `backend-review` | 对应后端项目 | 后端代码审查 Skill、Reviewer、审查 Workflow |
 
-`scripts/setup-workspace.ps1` 会拒绝非法组合。由于官方 `0.30.0` 使用 Role 与 Project 并集，小程序开发、前端审查和后端审查均使用独立 Role，Project 只放平台或服务上下文，避免 Web、小程序、开发与审查执行能力跨域投递。
+统一 Node 接入入口会拒绝非法组合。由于官方 `0.31.0` 使用 Role 与 Project 并集，小程序开发、前端审查和后端审查均使用独立 Role，Project 只放平台或服务上下文，避免 Web、小程序、开发与审查执行能力跨域投递。
 
 前端审查的规范 Skill 名称固定为 `finance-frontend-code-review`。它保留原始 Skill 的身份、审查协议和输出格式，并在团队副本中补充 PC、移动 Web、小程序平台画像及 TeamAI 调用适配。旧名称 `frontend-code-review` 不再作为别名或第二套 Skill 使用，避免 Agent、Workflow 和成员本地投递出现双份资源。
 
@@ -69,7 +71,7 @@ TeamAI `0.30.0` 会合并当前 Role 与 Project 声明的 namespace。Role 负�
 
 - Git 和团队 GitHub SSH 权限
 - Node.js 20 或更高版本，以及 npm
-- TeamAI CLI `0.30.0`
+- TeamAI CLI `0.31.0`
 - 支持的 Agent 工具，例如 Codex
 - 完整使用 GitHub 发布能力时，需要 GitHub CLI `gh`，并完成 `gh auth login`
 - Context7 可匿名使用；个人 API Key 仅用于提高限额，存在时只从当前终端环境读取
@@ -79,20 +81,21 @@ TeamAI `0.30.0` 会合并当前 Role 与 Project 声明的 namespace。Role 负�
 安装并确认版本。Windows PowerShell 使用：
 
 ```powershell
-npm install -g teamai-cli@0.30.0
+npm install -g teamai-cli@0.31.0
 teamai.cmd --version
 gh auth status
 ```
 
-如果 Windows PowerShell 提示执行 `teamai.ps1` 被禁止，统一使用 `teamai.cmd`，例如 `teamai.cmd pull`。团队当前锁定官方 `0.30.0`，不要单独升级个人 CLI。
+如果 Windows PowerShell 提示执行 `teamai.ps1` 被禁止，统一使用 `teamai.cmd`，例如 `teamai.cmd pull`。团队当前锁定官方 `0.31.0`，不要单独升级个人 CLI。
 
-### TeamAI 0.30.0 配置约定
+### TeamAI 0.31.0 配置约定
 
-- `teamai.yaml` 的 `autoUpdate: false` 是 0.30.0 支持的团队策略，会解析为成员设置中的 `updatePolicy: skip`，不是未知字段。
+- `teamai.yaml` 的 `autoUpdate: false` 是 0.31.0 支持的团队策略，会解析为成员设置中的 `updatePolicy: skip`，不是未知字段。
 - `sessions.publish.attended: ask` 是合法值，也是有人参与会话的默认策略；`unattended: off` 继续阻止无人值守会话自动发布。
 - `manifest/roles.yaml` 和 `manifest/projects.yaml` 顶层 `version: 1` 是当前 manifest schema，必须保留。
 - `agentsmd/` 是 TeamAI 支持的共享指令目录，状态中归类为 `claudemd`，通过会话 Hook 注入工具上下文，不作为普通 Rule 或 Doc 文件复制。
-- `teamai.cmd projects list` 在 0.30.0 没有 `--json` 参数；验收项目清单时使用普通输出和 `npm run validate:teamai`。
+- `teamai.cmd projects list` 在 0.31.0 没有 `--json` 参数；验收项目清单时使用普通输出和 `npm run validate:teamai`。
+- 团队 recall 覆盖使用 0.31.0 正式支持的 `rules/teamai-recall/RULE.md` 目录资源。该目录不属于 Role/Project namespace；未覆盖的 block 文件继续继承 CLI 内置版本。
 
 ### CLI 版本升级流程
 
@@ -107,7 +110,7 @@ gh auth status
 macOS Terminal 使用：
 
 ```bash
-npm install -g teamai-cli@0.30.0
+npm install -g teamai-cli@0.31.0
 teamai --version
 gh auth status
 ```
@@ -127,13 +130,13 @@ git config --get core.longpaths
 
 ## 3. 首次接入业务仓库
 
-成员先进入目标业务 Git 仓库的任意子目录。接入入口会自动解析实际 Git 根目录，所有 TeamAI 初始化和资源写入都在该根目录执行，不需要传 workspace 路径。
+成员先进入目标业务 Git 仓库根目录，再执行接入命令。入口仍会校验并解析实际 Git 根目录，所有 TeamAI 初始化和资源写入都以该根目录为 workdir，不需要额外传 workspace 路径。
 
 官方 `teamai init` 只接收 Role 和 Project 参数，不会展示 VibotCode 的业务场景菜单，也不会判断二者是否属于合法组合。团队入口使用 `scripts/workspace-profiles.json` 维护唯一组合表，在执行任何 TeamAI 命令前完成选择和校验。
 
 ### 统一入口：一行命令接入新 workspace
 
-无论是全新机器首次加入团队，还是已加入成员接入另一个业务仓库，都使用同一个 `vibotcode-teamai-setup` Node 入口。该入口不依赖任何固定 TeamAI 数据目录。安装好 Git、Node.js 20 和 `teamai-cli@0.30.0`，并配置团队仓库 SSH 权限后，在业务仓库中直接执行。
+无论是全新机器首次加入团队，还是已加入成员接入另一个业务仓库，都使用同一个 `vibotcode-teamai-setup` Node 入口。该入口不依赖任何固定 TeamAI 数据目录。安装好 Git、Node.js 20 和 `teamai-cli@0.31.0`，并配置团队仓库 SSH 权限后，在业务仓库根目录直接执行。
 
 Windows PowerShell：
 
@@ -194,7 +197,7 @@ sh "<vibotcode-teamai源码checkout>/scripts/setup-workspace.sh"
 - Team repo：`git@github.com:PinkRainFlowerStone/vibotcode-teamai.git`
 - Agent：`codex`
 - Provider：`github`
-- 用户级安全资源继承：开启
+- 用户级安全资源继承：自动探测；只有已存在有效 user scope 时才开启
 
 Provider `github` 会在初始化前检查 `gh` 是否存在并已认证。机器没有 GitHub CLI 或只需要使用现有 Git/SSH 凭据时，使用：
 
@@ -253,7 +256,7 @@ teamai.cmd init git@github.com:PinkRainFlowerStone/vibotcode-teamai.git `
   --role frontend `
   --project frontend-pc `
   --agent codex `
-  --inherit-user-scope
+  --no-inherit-user-scope
 teamai.cmd roles set frontend
 teamai.cmd projects set frontend-pc
 teamai.cmd pull
@@ -264,9 +267,9 @@ teamai.cmd status
 
 团队入口成功选择场景后，按以下顺序执行，并在任一步失败时停止：
 
-`init -> roles set -> projects set -> pull -> doctor -> hooks list -> status`
+`init -> roles set -> projects set -> pull -> doctor --json -> hooks list -> status -> status --all -> recall --check`
 
-最后会再次显示有效 Role、Project、Provider、Agent 和 workspace root。Codex 用户还必须信任项目与 TeamAI Hooks，并从该业务仓库新建会话，Dashboard 才能按正确工作区归类。
+只有 doctor 确认 workspace scope、当前 partition 在 `status --all` 中为 `active`、recall 冒烟检查返回 `RELEVANT` 或 `NOT_RELEVANT` 后，入口才显示完成。最后会再次显示有效 Role、Project、Provider、Agent、workspace root、partition 和 recall 结果。没有 user scope 时入口自动使用 `--no-inherit-user-scope`，这不是错误，也不需要再执行一次 user-scope init。Codex 用户还必须信任项目与 TeamAI Hooks，关闭旧会话并从该业务仓库根目录新建会话，Dashboard 和自动召回才会按正确工作区生效。
 
 ## 4. Codex 必做配置
 
@@ -278,6 +281,16 @@ TeamAI 的文件已投递，不代表 Rules 已经在 Codex 会话中生效。Ru
 4. 在新会话中执行一次 `teamai.cmd doctor` 并检查提示。
 
 `teamai.cmd doctor` 返回成功，只说明文件和基础配置可用；如果仍提示项目或 Hooks 未信任，Rules 可能没有注入当前会话，不能把该结果视为完整生效。
+
+接入后可用以下命令核对 workspace 与知识能力：
+
+```powershell
+teamai.cmd status --all
+teamai.cmd doctor --json
+teamai.cmd recall --check "项目内可视化组件有哪些 VisualComponent visualization components"
+```
+
+当前业务仓库对应 partition 必须显示 `[active]`；doctor JSON 的 `scope` 应为 `project`（这是 CLI 对 workspace scope 的内部名称），且 `memberSettings` 中 `recallEnabled.effective` 为 `true`。上述示例在 `eshop-admin-equity` 的 `frontend + frontend-pc` 场景应返回 `RELEVANT`，并命中《VisualComponent 可视化搭建器的模块协议与扩展边界》。
 
 ## 5. 日常使用规则
 
@@ -295,6 +308,33 @@ teamai.cmd doctor
 - 修改了 `role` 或 `project`。
 - 新建了工作区、独立 clone 或 worktree。
 - 本地投递文件缺失或 Workflow 无法发现。
+
+### 团队知识召回与贡献
+
+除代码修改、调试和设计决策外，项目知识问答也应先自动召回团队知识，包括“有哪些模块/页面/组件/服务”“入口在哪里”“如何工作”“谁调用”“如何扩展”“协议和边界是什么”以及历史实现经验。0.31.0 通过 `rules/teamai-recall/RULE.md` 把该触发范围投递给 Agent；完成项目与 Hooks 信任后必须新开会话，旧会话不会热加载新规则。
+
+手工验证召回：
+
+```powershell
+teamai.cmd recall --check "项目内可视化组件有哪些 VisualComponent visualization components"
+teamai.cmd recall "项目内可视化组件有哪些 VisualComponent visualization components"
+teamai.cmd recall status
+```
+
+`--check` 返回 `RELEVANT` 或 `NOT_RELEVANT` 表示检索管道可用；出现 `Nothing was searched:` 表示当前 workspace 配置不可读，不能解释为“团队没有知识”。`Recall skips the older index` 表示有索引未参与检索，也必须作为故障信息保留。
+
+贡献一份已经核实、可复用的 Learning：
+
+```powershell
+teamai.cmd contribute `
+  --file "<learning-file.md>" `
+  --title "经验标题" `
+  --namespace "<当前允许的namespace>" `
+  --scope workspace
+teamai.cmd doctor --json
+```
+
+`contribute` 报告 `Saved locally` 或“可重试队列”只表示内容已安全保留在当前 workspace，尚未完成团队发布，即使命令退出码为 0 也不能按成功处理。只有远端发布完成，且随后 `doctor --json` 中 `Contributed learnings are published` 为 `ok: true`，才算知识推送成功。若命令提示 CLI 或 workspace 未初始化，先在业务仓库根目录检查 `status --all` 和 `doctor --json`；不要用 user-scope init 修复 workspace。
 
 ### 前端 MCP
 
@@ -439,7 +479,7 @@ teamai.cmd workflow start vibotcode-backend-review `
 
 ## 9. Workflow 启动约束
 
-官方 TeamAI CLI `0.30.0` 支持 Workflow 的 `invoke` 调用策略和自动生成调用 Skill。
+官方 TeamAI CLI `0.31.0` 支持 Workflow 的 `invoke` 调用策略和自动生成调用 Skill。
 
 使用规则：
 
@@ -489,7 +529,7 @@ TeamAI 不替代业务仓库自身的 ESLint、Prettier、commitlint、Maven、�
 
 ## 11. 创建和发布团队资源
 
-TeamAI CLI `0.30.0` 负责发现、校验、分发和发布资源，但没有 `teamai.cmd skill create` 这类脚手架命令。
+TeamAI CLI `0.31.0` 负责发现、校验、分发和发布资源，但没有 `teamai.cmd skill create` 这类脚手架命令。
 
 创建资源时需要区分：
 
@@ -571,7 +611,7 @@ teamai.cmd push `
   --shared
 ```
 
-`--role`、`--project` 和 `--shared` 表示发布位置，不能凭方便随意选择。官方 `0.30.0` 使用 Role 与 Project 并集；角色用于职责能力，项目用于平台或服务上下文。跨领域资源必须放在对应审查或开发角色 namespace，不能依赖 Project 做交集裁剪。
+`--role`、`--project` 和 `--shared` 表示发布位置，不能凭方便随意选择。官方 `0.31.0` 使用 Role 与 Project 并集；角色用于职责能力，项目用于平台或服务上下文。跨领域资源必须放在对应审查或开发角色 namespace，不能依赖 Project 做交集裁剪。
 
 ### 11.3 创建其他资源
 
@@ -584,7 +624,7 @@ teamai.cmd push `
 | Doc | `docs/<namespace>/<name>.md` | 在团队仓库分支创建，或通过知识导入流程生成 |
 | Learning | `learnings/<namespace>/<name>.md` | 通过团队经验贡献或导入流程生成，并保留证据来源 |
 
-官方 `0.30.0` 没有通用的 `teamai.cmd push --file/--path` 命令。除 Skill 外的资源，以及多个互相依赖的文件、manifest 或 namespace 调整，都应直接在团队仓库独立分支修改，完成 branch health 和实际 pull 验证后通过 Pull Request 发布。
+官方 `0.31.0` 没有通用的 `teamai.cmd push --file/--path` 命令。除 Skill 外的资源，以及多个互相依赖的文件、manifest 或 namespace 调整，都应直接在团队仓库独立分支修改，完成 branch health 和实际 pull 验证后通过 Pull Request 发布。
 
 ### 11.4 导入已有规则和知识
 
@@ -624,7 +664,7 @@ teamai.cmd projects add <project-id> `
 
 ### 11.6 Workflow 自动生成的 Skill
 
-TeamAI `0.30.0` 可以为声明 `invoke: allow` 或 `invoke: ask` 的 Workflow 自动生成调用 Skill。该 Skill 由 `teamai.cmd pull` 维护，不应手工编辑或使用 `teamai.cmd push --skill` 发布；应该修改 Workflow 本身。
+TeamAI `0.31.0` 可以为声明 `invoke: allow` 或 `invoke: ask` 的 Workflow 自动生成调用 Skill。该 Skill 由 `teamai.cmd pull` 维护，不应手工编辑或使用 `teamai.cmd push --skill` 发布；应该修改 Workflow 本身。
 
 当前仓库的只读自检和审查 Workflow 使用 `invoke: allow`，后端开发 Workflow 使用 `invoke: ask`。成员可以先执行 `teamai.cmd workflow start --describe <workflow> --driver skill`，按输出决定是否从 Agent 会话启动；也可以始终使用 `--driver local`。
 
@@ -640,7 +680,7 @@ TeamAI `0.30.0` 可以为声明 `invoke: allow` 或 `invoke: ask` 的 Workflow �
 6. 来源和适用边界已记录到 `docs/vibotcode/resource-provenance.md`。
 7. `teamai.cmd review --branch <分支> --json` 返回 `fail = 0`，且所有 warning 都已逐条确认。
 
-当前官方 `0.30.0` 会对每个使用 `invoke` 的 Workflow 固定报告一条向后兼容 warning，因为低于 `0.28.0` 的 CLI 会丢弃这类 Workflow。本仓库锁定 `0.30.0`，当前预期结果为 `0 fail / 6 warn / 0 info`；6 条 warning 必须全部只指向本仓库 6 个 Workflow 的 `invoke` 最低版本提醒。出现其他 warning 或任意 fail 时禁止发布。
+当前官方 `0.31.0` 仍会对每个使用 `invoke` 的 Workflow 报告一条向后兼容 warning，因为低于 `0.28.0` 的 CLI 会丢弃这类 Workflow。这是分支健康检查对旧消费端的兼容提醒，不代表 0.31.0 无法运行这些 Workflow。本仓库当前预期结果为 `0 fail / 6 warn / 0 info`；6 条 warning 必须全部只指向现有 6 个 Workflow 的 `invoke` 最低版本提醒。出现其他 warning 或任意 fail 时禁止发布。
 
 Pull Request 合并后，消费端执行：
 
@@ -724,9 +764,9 @@ teamai.cmd review --branch <待检查分支> --json
 
 `docs/vibotcode/resource-provenance.md`
 
-TeamAI 0.30.0 的配置验收结论记录在：
+TeamAI 0.31.0 的配置验收结论记录在：
 
-`docs/vibotcode/teamai-v030-acceptance.md`
+`docs/vibotcode/teamai-v031-acceptance.md`
 
 ## 14. 仓库目录
 

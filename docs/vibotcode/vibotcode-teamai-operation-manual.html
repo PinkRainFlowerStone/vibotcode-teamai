@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>VibotCode TeamAI 完整操作手册</title>
+  <style>
+    :root{--ink:#18201f;--muted:#5d6966;--paper:#f6f7f4;--surface:#fff;--line:#d9dfda;--accent:#0c6b58;--accent-soft:#e5f2ed;--blue:#285f91;--blue-soft:#e8f0f7;--warn:#8a5a05;--warn-soft:#fff3d6;--danger:#9c332e;--danger-soft:#fbe8e6;--code:#15201e;--code-text:#e9f2ee;--shadow:0 10px 28px rgba(31,50,43,.08)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;max-width:100%;overflow-x:hidden}body{margin:0;max-width:100%;overflow-x:hidden;color:var(--ink);background:var(--paper);font-family:Inter,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;letter-spacing:0}button,input{font:inherit}a{color:var(--accent);text-underline-offset:3px}code{font-family:"Cascadia Code","SFMono-Regular",Consolas,monospace}
+    .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;min-height:58px;padding:9px 24px;color:#fff;background:#182321;border-bottom:1px solid #31403c}.brand{font-weight:760;white-space:nowrap}.version{color:#b8ccc5;font-size:13px;white-space:nowrap}.search-wrap{flex:1;max-width:560px;margin-left:auto}#manual-search{width:100%;min-height:38px;border:1px solid #4a5b56;border-radius:6px;padding:7px 12px;color:#fff;background:#263431;outline:none}#manual-search:focus{border-color:#8ccbb9;box-shadow:0 0 0 3px rgba(140,203,185,.18)}
+    .layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1500px;margin:0 auto}.sidebar{position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto;padding:22px 18px 40px 24px;border-right:1px solid var(--line);background:#f0f3ef}.sidebar strong{display:block;margin:0 0 10px;font-size:12px;color:var(--muted);text-transform:uppercase}.sidebar a{display:block;padding:7px 9px;border-left:3px solid transparent;color:#37433f;text-decoration:none;font-size:14px}.sidebar a:hover,.sidebar a.active{color:var(--accent);background:#fff;border-left-color:var(--accent)}main{min-width:0;padding:36px clamp(22px,4vw,68px) 80px;background:var(--surface)}
+    .hero{padding:12px 0 30px;border-bottom:1px solid var(--line)}.eyebrow{margin:0 0 9px;color:var(--accent);font-size:13px;font-weight:750;text-transform:uppercase}h1{margin:0;max-width:920px;font-size:clamp(32px,5vw,56px);line-height:1.1}.lede{max-width:880px;margin:18px 0 0;color:var(--muted);font-size:18px}.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.tag{display:inline-flex;align-items:center;min-height:30px;padding:4px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:13px}.tag.ok{color:#155d4d;background:var(--accent-soft);border-color:#b9d9cd}
+    section{scroll-margin-top:76px;padding:34px 0 6px}section[hidden]{display:none}h1,h2,h3,p,li,th,td{overflow-wrap:anywhere}h2{margin:0 0 14px;font-size:27px;line-height:1.25}h3{margin:26px 0 9px;font-size:19px;line-height:1.35}p{margin:9px 0}ul,ol{padding-left:23px}li+li{margin-top:6px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:17px 0}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:16px;border:1px solid var(--line);border-radius:7px;background:#fff}.panel h3{margin:0 0 7px;font-size:16px}.panel p{margin:0;color:var(--muted);font-size:14px}main,.hero,section,.grid,.panel,.flow,.flow div,.codebox,details{min-width:0;max-width:100%}
+    .callout{margin:16px 0;padding:14px 16px;border-left:4px solid var(--blue);background:var(--blue-soft)}.callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}.callout.danger{border-left-color:var(--danger);background:var(--danger-soft)}.callout strong{display:block;margin-bottom:3px}.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0}.flow div{min-height:84px;padding:13px;border:1px solid var(--line);background:#fafbf9}.flow b{display:block;margin-bottom:4px;color:var(--accent)}.flow span{color:var(--muted);font-size:13px}
+    .platform-switch{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:7px;background:#eef1ed}.platform-switch button{min-width:104px;border:0;border-radius:5px;padding:7px 11px;color:var(--muted);background:transparent;cursor:pointer}.platform-switch button.active{color:#fff;background:var(--accent)}.platform-block[hidden]{display:none}.codebox{position:relative;margin:11px 0 17px;border-radius:7px;overflow:hidden;background:var(--code);box-shadow:var(--shadow)}.codebox .label{padding:7px 76px 5px 13px;color:#92b5aa;font-size:11px;text-transform:uppercase}pre{margin:0;padding:8px 14px 16px;overflow:auto;color:var(--code-text);font:13px/1.65 "Cascadia Code","SFMono-Regular",Consolas,monospace;white-space:pre}.copy{position:absolute;top:8px;right:8px;border:1px solid #4d625c;border-radius:5px;padding:4px 8px;color:#d6e6e0;background:#273633;cursor:pointer;font-size:12px}.copy:hover{background:#344743}
+    table{width:100%;margin:14px 0 20px;border-collapse:collapse;font-size:14px}th,td{padding:10px 11px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#edf1ed;font-weight:720}tbody tr:nth-child(even){background:#fafbf9}details{margin:10px 0;border:1px solid var(--line);border-radius:7px;background:#fff}summary{padding:12px 14px;cursor:pointer;font-weight:700}details>div{padding:0 14px 14px}.checklist{display:grid;gap:8px;padding:0;list-style:none}.checklist label{display:grid;grid-template-columns:22px 1fr;gap:9px;align-items:start;padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:#fff}.checklist input{margin-top:5px;accent-color:var(--accent)}.expected{color:var(--muted);font-size:13px}.muted{color:var(--muted)}.small{font-size:13px}.footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}.no-results{display:none;margin:30px 0;padding:18px;background:var(--warn-soft);border-left:4px solid var(--warn)}
+    @media(max-width:1040px){.layout{grid-template-columns:minmax(0,1fr)}.sidebar{display:none}.grid,.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:1fr 1fr}}@media(max-width:680px){.topbar{flex-wrap:wrap;padding:10px 14px}.version{display:none}.search-wrap{flex-basis:100%;max-width:none;order:3}main{width:100%;padding:24px 16px 56px}h1{font-size:35px}.lede{font-size:16px}.grid,.grid.two,.flow{grid-template-columns:minmax(0,1fr)}.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tag{white-space:normal}table{display:block;max-width:100%;overflow-x:auto}.platform-switch{display:grid;grid-template-columns:1fr 1fr;width:100%}}@media print{.topbar,.sidebar,.copy,.platform-switch{display:none!important}.layout{display:block;max-width:none}main{padding:0}section{break-inside:avoid}.codebox{box-shadow:none;border:1px solid #555}.platform-block[hidden]{display:block}a{color:inherit}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">VibotCode TeamAI 操作手册</div>
+    <div class="version">TeamAI CLI 0.31.0 · 2026-12-05</div>
+    <div class="search-wrap"><input id="manual-search" type="search" placeholder="搜索功能、命令、故障或验收项" aria-label="搜索手册"></div>
+  </header>
+  <div class="layout">
+    <nav class="sidebar" aria-label="手册目录">
+      <strong>目录</strong>
+      <a href="#overview">1. 功能总览</a><a href="#quickstart">2. 五步快速接入</a>
+      <a href="#prerequisites">3. 环境准备</a><a href="#model">4. Role 与 Project</a>
+      <a href="#onboarding">5. 工作区接入</a><a href="#trust">6. Codex 与 Hooks</a>
+      <a href="#daily">7. 日常工作流</a><a href="#development">8. 开发与审查</a>
+      <a href="#workflows">9. Workflow</a><a href="#mcp">10. 前端 MCP</a>
+      <a href="#dashboard">11. Dashboard</a><a href="#knowledge">12. 知识与会话</a>
+      <a href="#publishing">13. 资源发布</a><a href="#commands">14. 常用命令</a>
+      <a href="#troubleshooting">15. 故障排查</a><a href="#acceptance">16. 功能验收</a>
+      <a href="#appendix">17. 附录</a>
+    </nav>
+    <main id="manual-content">
+      <div class="hero">
+        <p class="eyebrow">团队 AI 资源、工作流与知识协作</p>
+        <h1>VibotCode TeamAI 完整操作手册</h1>
+        <p class="lede">面向团队成员、项目维护者和版本维护者的统一说明。覆盖 Windows 与 macOS 接入、场景选择、资源同步、工作流、按需 MCP、Dashboard、知识沉淀、发布流程和可执行验收清单。</p>
+        <div class="meta"><span class="tag ok">基线版本：0.31.0</span><span class="tag">更新日期：2026-12-05</span><span class="tag">当前团队配置</span><span class="tag">Windows / macOS</span><span class="tag">默认 Agent：Codex</span></div>
+      </div>
+      <div id="no-results" class="no-results">没有匹配章节。请尝试搜索 Role、Project、MCP、Dashboard、pull 或具体服务名。</div>
+
+      <section id="overview" data-search="功能 总览 rules skills agents docs learnings workflows dashboard mcp">
+        <h2>1. 功能总览</h2>
+        <p>TeamAI 将团队维护的规则、技能、Agent、文档、经验和工作流投递到成员的 AI 编码工具。VibotCode 在官方 CLI 之上增加合法场景选择、跨平台接入、平台隔离和按需 MCP，避免成员手工拼接错误的 Role 与 Project。</p>
+        <div class="grid">
+          <div class="panel"><h3>Rules 与 agentsmd</h3><p>通过 TeamAI Hooks 注入当前会话；Rules 提供强约束，agentsmd 提供共享工作协议与项目上下文。</p></div>
+          <div class="panel"><h3>Skills</h3><p>提供开发、审查、变更验证、项目接入、MCP 调用等可复用工作方法。</p></div>
+          <div class="panel"><h3>Agents</h3><p>按职责提供前端、后端、小程序与审查 Agent，避免职责能力混用。</p></div>
+          <div class="panel"><h3>Docs 与 Learnings</h3><p>沉淀平台事实、项目边界和经过验证的团队经验，并支持 Recall 检索。</p></div>
+          <div class="panel"><h3>Workflows</h3><p>执行前后端自检、代码审查和后端开发流程，记录输入、步骤与结果。</p></div>
+          <div class="panel"><h3>Dashboard 与 Sessions</h3><p>查看会话、运行状态、耗时、Token、评分与工作区归类。</p></div>
+        </div>
+        <div class="flow"><div><b>1. 选择场景</b><span>Profile 映射合法 Role + Project</span></div><div><b>2. 初始化</b><span>官方 init 建立 workspace 配置</span></div><div><b>3. 拉取资源</b><span>pull 投递对应 namespace</span></div><div><b>4. 新建会话</b><span>信任 Hooks 后加载规则</span></div><div><b>5. 工作与反馈</b><span>Workflow、Recall、Dashboard</span></div></div>
+        <div class="callout warn"><strong>关键边界</strong>Role 提供职责能力，Project 提供平台或服务上下文。TeamAI 0.31.0 会合并二者声明的 namespace，官方 CLI 不校验业务组合，因此优先使用团队一行接入入口。</div>
+      </section>
+
+      <section id="quickstart" data-search="快速 开始 接入 五步 setup trust pull doctor status">
+        <h2>2. 五步快速接入</h2>
+        <ol><li>安装 Git、Node.js 20+、TeamAI CLI 0.31.0，并准备团队仓库 SSH 权限。</li><li>进入目标业务 Git 仓库根目录，运行一行接入命令。</li><li>从菜单选择工作场景，或使用 <code>--profile</code> 非交互接入。</li><li>确认 doctor、active partition 和 recall 冒烟检查全部通过。</li><li>在 Codex 中信任项目和 TeamAI Hooks，关闭旧会话并从业务仓库根目录新建会话。</li></ol>
+        <div class="platform-switch" data-switch="quick"><button class="active" data-platform="windows">Windows</button><button data-platform="macos">macOS</button></div>
+        <div class="platform-block" data-group="quick" data-platform="windows"><div class="codebox"><div class="label">PowerShell · 交互选择场景</div><button class="copy">复制</button><pre><code>npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-setup</code></pre></div></div>
+        <div class="platform-block" data-group="quick" data-platform="macos" hidden><div class="codebox"><div class="label">Terminal · 交互选择场景</div><button class="copy">复制</button><pre><code>npx --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-setup</code></pre></div></div>
+        <p class="expected">预期：入口依次执行 <code>init → roles set → projects set → pull → doctor --json → hooks list → status → status --all → recall --check</code>。只有 workspace scope、active partition 和 recall 管道均有效时，才显示完成。</p>
+      </section>
+
+      <section id="prerequisites" data-search="环境 准备 git node npm gh ssh longpaths windows macos provider">
+        <h2>3. 环境准备</h2>
+        <table><thead><tr><th>依赖</th><th>要求</th><th>用途</th></tr></thead><tbody><tr><td>Git</td><td>具备团队仓库 SSH 权限</td><td>获取团队仓库与业务仓库。</td></tr><tr><td>Node.js / npm</td><td>普通接入 Node 20+；Chrome DevTools MCP 需 <code>^20.19.0 || ^22.12.0 || &gt;=23</code></td><td>运行 TeamAI 与跨平台入口。</td></tr><tr><td>TeamAI CLI</td><td>固定 <code>0.31.0</code></td><td>初始化、同步、工作流、Dashboard。</td></tr><tr><td>Codex</td><td>支持项目与 Hook 信任</td><td>加载团队 Skills、Rules 和 Workflow 调用能力。</td></tr><tr><td>GitHub CLI</td><td>Provider 为 github 时需要；仅用 Git/SSH 可省略</td><td>GitHub 认证、PR 发布能力。</td></tr><tr><td>Chrome / Edge</td><td>浏览器 MCP 使用</td><td>Playwright 或 Chrome DevTools 检查。</td></tr></tbody></table>
+        <div class="platform-switch" data-switch="install"><button class="active" data-platform="windows">Windows</button><button data-platform="macos">macOS</button></div>
+        <div class="platform-block" data-group="install" data-platform="windows"><div class="codebox"><div class="label">PowerShell · 安装与检查</div><button class="copy">复制</button><pre><code>npm install -g teamai-cli@0.31.0
+teamai.cmd --version
+gh auth status
+git config --global core.longpaths true
+git config --get core.longpaths</code></pre></div><p class="expected">最后一条应输出 <code>true</code>。PowerShell 若阻止 <code>teamai.ps1</code>，统一使用 <code>teamai.cmd</code>。</p></div>
+        <div class="platform-block" data-group="install" data-platform="macos" hidden><div class="codebox"><div class="label">Terminal · 安装与检查</div><button class="copy">复制</button><pre><code>npm install -g teamai-cli@0.31.0
+teamai --version
+gh auth status</code></pre></div><p class="expected">macOS 不执行 Windows 专用的 Git longpaths 检查。命令中的 <code>teamai.cmd</code>/<code>npx.cmd</code> 分别替换为 <code>teamai</code>/<code>npx</code>。</p></div>
+        <div class="callout"><strong>Provider 选择</strong><code>github</code> 会检查 <code>gh</code> 是否安装并认证；没有 GitHub CLI 或只需要现有 SSH 凭据时使用 <code>--provider git</code>，但该 Provider 不负责创建 PR。</div>
+      </section>
+
+      <section id="model" data-search="role project profile namespace common frontend backend review 合法组合 场景">
+        <h2>4. Role、Project 与 Profile</h2>
+        <p><strong>Role</strong> 表示职责能力；<strong>Project</strong> 表示运行平台或后端服务上下文；<strong>Profile</strong> 是团队维护的合法组合。前端按运行端选 Project，不按仓库名称新建画像。</p>
+        <table><thead><tr><th>工作场景</th><th>Role</th><th>Project</th><th>Profile</th></tr></thead><tbody>
+          <tr><td>通用项目梳理</td><td><code>common</code></td><td><code>vibotcode</code></td><td><code>common</code></td></tr>
+          <tr><td>PC 前端开发</td><td><code>frontend</code></td><td><code>frontend-pc</code></td><td><code>frontend-pc-dev</code></td></tr>
+          <tr><td>移动 Web 开发</td><td><code>frontend</code></td><td><code>frontend-mobile</code></td><td><code>frontend-mobile-dev</code></td></tr>
+          <tr><td>微信原生小程序开发</td><td><code>frontend-mini-program</code></td><td><code>frontend-mini-program</code></td><td><code>frontend-mini-program-dev</code></td></tr>
+          <tr><td>PC / 移动 / 小程序审查</td><td><code>frontend-review</code></td><td>对应前端平台</td><td><code>frontend-*-review</code></td></tr>
+          <tr><td>Java 服务开发</td><td><code>backend</code></td><td>具体服务</td><td><code>&lt;service&gt;-dev</code></td></tr>
+          <tr><td>Java 服务审查</td><td><code>backend-review</code></td><td>具体服务</td><td><code>&lt;service&gt;-review</code></td></tr>
+        </tbody></table>
+        <div class="grid two"><div class="panel"><h3>前端 Project</h3><p><code>frontend-pc</code>、<code>frontend-mobile</code>、<code>frontend-mini-program</code>。新业务仓库通常映射到已有平台，不新增 Project。</p></div><div class="panel"><h3>后端 Project</h3><p><code>center-platform</code>、<code>center-gateway</code>、<code>center-point</code>、<code>center-vip</code>、<code>center-manage</code>、<code>center-mall</code>、<code>center-chain</code>、<code>xxl-job</code>。</p></div></div>
+        <div class="callout danger"><strong>不要交叉组合</strong>例如 <code>frontend-review + center-platform</code> 或 <code>backend + frontend-pc</code> 可能被官方 CLI 接受，但会投递职责不匹配的资源。团队入口会在执行 TeamAI 前拒绝非法组合。</div>
+      </section>
+
+      <section id="onboarding" data-search="工作区 接入 setup profile reconfigure list-profiles provider git init workspace scope">
+        <h2>5. 工作区接入指南</h2>
+        <h3>5.1 交互式接入</h3>
+        <p>先进入目标业务 Git 仓库根目录。入口会校验实际 Git 根目录，TeamAI 配置保存到用户数据目录的项目隔离区，不会在业务仓库生成 <code>./teamai</code> 或 <code>./.teamai/config</code>。</p>
+        <div class="platform-switch" data-switch="join"><button class="active" data-platform="windows">Windows</button><button data-platform="macos">macOS</button></div>
+        <div class="platform-block" data-group="join" data-platform="windows"><div class="codebox"><div class="label">PowerShell</div><button class="copy">复制</button><pre><code>npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-setup</code></pre></div></div>
+        <div class="platform-block" data-group="join" data-platform="macos" hidden><div class="codebox"><div class="label">Terminal</div><button class="copy">复制</button><pre><code>npx --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-setup</code></pre></div></div>
+        <p>菜单支持通用梳理、PC 前端、移动 Web、微信小程序、前端审查、Java 后端开发和后端审查。输入 <code>0</code> 或 <code>q</code> 会安全取消；非法输入不会执行 <code>init</code> 或 <code>pull</code>。</p>
+        <h3>5.2 无 GitHub CLI 的接入</h3>
+        <div class="codebox"><div class="label">Windows 示例 · 仅使用 Git/SSH</div><button class="copy">复制</button><pre><code>npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-setup --provider git</code></pre></div>
+        <h3>5.3 非交互接入与重新配置</h3>
+        <div class="codebox"><div class="label">Profile 示例</div><button class="copy">复制</button><pre><code># PC 前端开发
+npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-setup --profile frontend-pc-dev
+
+# 移动 Web 审查，使用 Git Provider
+npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-setup --profile frontend-mobile-review --provider git
+
+# 查看全部 Profile
+npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-setup --list-profiles
+
+# 明确覆盖已有配置
+npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-setup --profile frontend-pc-review --reconfigure</code></pre></div>
+        <div class="callout warn"><strong><code>--reconfigure</code> 只用于明确改场景</strong>它会向官方 <code>teamai init</code> 添加 <code>--force</code>。普通更新资源只需 <code>teamai pull --force</code>，不要重复初始化。</div>
+        <h3>5.4 本地维护 checkout</h3>
+        <p>只有主动克隆并维护团队仓库源码的管理员或贡献者使用包装脚本。Windows 与 macOS 包装器都只调用同一份 <code>setup-workspace.mjs</code>。</p>
+        <div class="grid two"><div class="codebox"><div class="label">Windows</div><button class="copy">复制</button><pre><code>&amp; "&lt;checkout&gt;\scripts\setup-workspace.cmd"</code></pre></div><div class="codebox"><div class="label">macOS</div><button class="copy">复制</button><pre><code>sh "&lt;checkout&gt;/scripts/setup-workspace.sh"</code></pre></div></div>
+        <h3>5.5 受限环境手工回退</h3>
+        <div class="codebox"><div class="label">官方 CLI 回退 · 必须自行保证组合合法</div><button class="copy">复制</button><pre><code>teamai.cmd init git@github.com:PinkRainFlowerStone/vibotcode-teamai.git `
+  --provider git `
+  --role frontend `
+  --project frontend-pc `
+  --agent codex `
+  --no-inherit-user-scope
+teamai.cmd roles set frontend
+teamai.cmd projects set frontend-pc
+teamai.cmd pull
+teamai.cmd doctor
+teamai.cmd hooks list
+teamai.cmd status
+teamai.cmd status --all
+teamai.cmd recall --check "项目 模块 入口 architecture module entry"</code></pre></div>
+        <div class="callout"><strong>User scope 自动处理</strong>团队入口只有检测到有效 user scope 时才继承；全新设备没有 user scope 会继续使用 workspace-only 资源，不是失败，也不需要额外执行全局或 user-scope init。</div>
+      </section>
+
+      <section id="trust" data-search="codex trust hooks rules 信任 workspace dashboard 归类 worktree clone">
+        <h2>6. Codex、Hooks 与工作区归类</h2>
+        <ol><li>在 Codex 中信任当前业务项目。</li><li>在 Codex 的 <code>/hooks</code> 或设置页中信任 TeamAI Hooks。</li><li>关闭接入前已经打开的旧会话。</li><li>从该业务仓库根目录新建 Codex 会话。</li><li>在新会话中运行 <code>teamai doctor --json</code> 并检查提示。</li></ol>
+        <div class="callout warn"><strong>文件已拉取不等于会话指令已生效</strong><code>doctor</code> 成功只说明文件和基础配置可用；项目或 Hooks 未信任时，Rules 与 <code>agentsmd/</code> 共享指令可能没有注入当前会话。agentsmd 在状态中归类为 <code>claudemd</code>，不会出现在普通 <code>list rules/docs</code> 输出中。已经打开的会话不会因重新 <code>pull</code> 自动热加载。</div>
+        <p>Dashboard 的工作区归类取决于会话是否从已初始化的业务 Git 仓库启动。用户级目录、临时目录或未接入仓库中创建的会话会显示为“未归类会话”。</p>
+        <div class="callout"><strong>不同职责并行</strong>同一 Git 仓库的 linked worktree 会共享 TeamAI 项目配置，不适合同时承载不同 Role。需要开发与审查并行时使用独立 clone，并分别接入对应 Profile。</div>
+      </section>
+
+      <section id="daily" data-search="日常 status pull doctor list roles projects switch force hooks 更新 同步">
+        <h2>7. 日常工作流</h2>
+        <h3>开始工作前</h3>
+        <div class="codebox"><div class="label">每日检查</div><button class="copy">复制</button><pre><code>teamai.cmd status
+teamai.cmd pull
+teamai.cmd doctor</code></pre></div>
+        <p>在 macOS 将 <code>teamai.cmd</code> 替换为 <code>teamai</code>。以下情况必须重新 <code>pull</code>：团队仓库发布新版本、修改 Role/Project、新建 workspace/clone/worktree、投递文件缺失或 Workflow 无法发现。</p>
+        <h3>查看当前资源和选择</h3>
+        <div class="codebox"><div class="label">资源与配置</div><button class="copy">复制</button><pre><code>teamai.cmd roles list
+teamai.cmd projects list
+teamai.cmd list skills --source repo
+teamai.cmd list rules
+teamai.cmd list agents
+teamai.cmd list workflows
+teamai.cmd hooks list
+teamai.cmd status --all</code></pre></div>
+        <h3>切换场景</h3>
+        <div class="codebox"><div class="label">例：切换到 PC 前端审查</div><button class="copy">复制</button><pre><code>teamai.cmd roles set frontend-review
+teamai.cmd projects set frontend-pc
+teamai.cmd pull --force
+teamai.cmd doctor</code></pre></div>
+        <p class="expected">切换后关闭旧会话并从业务仓库新建会话，以确保新 Rules、Skills、Agents 与 Workflow 调用能力完整加载。</p>
+      </section>
+
+      <section id="development" data-search="前端 后端 开发 审查 self-check review mini program MustFix P1">
+        <h2>8. 开发、自检与代码审查</h2>
+        <h3>8.1 前端开发</h3>
+        <p>按真实运行端选择 <code>frontend-pc</code>、<code>frontend-mobile</code> 或 <code>frontend-mini-program</code>。先读取目标仓库的 AGENTS、package、构建配置、接口层和相邻实现，再完成改动并运行仓库现有检查。</p>
+        <div class="codebox"><div class="label">PC / 移动 Web 自检</div><button class="copy">复制</button><pre><code>teamai.cmd workflow start vibotcode-self-check `
+  --driver local `
+  --inputs '{"task":"描述本次前端改动"}'</code></pre></div>
+        <div class="codebox"><div class="label">微信小程序自检</div><button class="copy">复制</button><pre><code>teamai.cmd workflow start vibotcode-mini-program-self-check `
+  --driver local `
+  --inputs '{"task":"描述本次小程序改动"}'</code></pre></div>
+        <h3>8.2 后端开发</h3>
+        <p>后端必须选择实际服务 Project。完整开发 Workflow 按 <code>plan → implement → verify</code> 执行并创建隔离工作区或分支，不会自动合并。</p>
+        <div class="codebox"><div class="label">后端完整开发</div><button class="copy">复制</button><pre><code>teamai.cmd workflow start vibotcode-backend-development `
+  --driver local `
+  --inputs '{"task":"实现具体后端需求并说明验收条件"}'</code></pre></div>
+        <div class="codebox"><div class="label">后端只读自检</div><button class="copy">复制</button><pre><code>teamai.cmd workflow start vibotcode-backend-self-check `
+  --driver local `
+  --inputs '{"task":"检查当前工作区后端改动"}'</code></pre></div>
+        <h3>8.3 前端代码审查</h3>
+        <p>先切换到 <code>frontend-review</code> 和目标平台 Project。审查唯一规范 Skill 为 <code>finance-frontend-code-review</code>，问题级别为 <code>MustFix / ShouldFix / NiceToHave</code>。</p>
+        <div class="codebox"><div class="label">前端增量审查</div><button class="copy">复制</button><pre><code>teamai.cmd workflow start vibotcode-frontend-review `
+  --driver local `
+  --inputs '{"scope":"origin/pre...HEAD","requirements":"需求与验收条件","context":"补充背景"}'</code></pre></div>
+        <h3>8.4 后端代码审查</h3>
+        <p>先切换到 <code>backend-review</code> 和具体服务 Project。输出级别为 <code>P1 / P2 / P3</code>，每条发现必须有位置、触发场景、影响与修复方向。</p>
+        <div class="codebox"><div class="label">后端增量审查</div><button class="copy">复制</button><pre><code>teamai.cmd workflow start vibotcode-backend-review `
+  --driver local `
+  --inputs '{"scope":"当前分支与目标分支差异","requirements":"需求与验收条件","context":"补充背景"}'</code></pre></div>
+        <div class="callout"><strong>验证纪律</strong>未执行的 lint、test、build、Maven、浏览器、开发者工具或真实设备验证必须明确写入 <code>not_run</code> 或残余风险，不能描述为通过。</div>
+      </section>
+
+      <section id="workflows" data-search="workflow invoke allow ask driver local skill describe confirmed resume publish cancel">
+        <h2>9. Workflow 使用方式</h2>
+        <table><thead><tr><th>Workflow</th><th>用途</th><th>调用策略</th><th>写入能力</th></tr></thead><tbody>
+          <tr><td><code>vibotcode-self-check</code></td><td>PC / 移动 Web 自检</td><td><code>allow</code></td><td>只读</td></tr>
+          <tr><td><code>vibotcode-mini-program-self-check</code></td><td>小程序平台自检</td><td><code>allow</code></td><td>只读</td></tr>
+          <tr><td><code>vibotcode-frontend-review</code></td><td>前端增量审查</td><td><code>allow</code></td><td>只读</td></tr>
+          <tr><td><code>vibotcode-backend-self-check</code></td><td>后端自检</td><td><code>allow</code></td><td>只读</td></tr>
+          <tr><td><code>vibotcode-backend-review</code></td><td>后端审查</td><td><code>allow</code></td><td>只读</td></tr>
+          <tr><td><code>vibotcode-backend-development</code></td><td>计划、实现、验证</td><td><code>ask</code></td><td>隔离分支 / workspace</td></tr>
+        </tbody></table>
+        <h3>先查看定义</h3>
+        <div class="codebox"><div class="label">不创建运行</div><button class="copy">复制</button><pre><code>teamai.cmd workflow start --describe vibotcode-frontend-review --driver local</code></pre></div>
+        <h3>当前 Agent 会话驱动</h3>
+        <div class="codebox"><div class="label">Skill driver</div><button class="copy">复制</button><pre><code>teamai.cmd workflow start --describe vibotcode-self-check --driver skill
+teamai.cmd workflow start vibotcode-self-check `
+  --driver skill `
+  --inputs '{"task":"描述本次前端改动"}'</code></pre></div>
+        <h3><code>invoke: ask</code> 的确认</h3>
+        <p>从 Agent 会话启动后端开发前，先展示 <code>--describe</code> 结果并取得成员确认，再带 <code>--confirmed</code>。独立终端的 <code>--driver local</code> 不需要 Agent 代为声明确认。</p>
+        <div class="codebox"><div class="label">确认后启动</div><button class="copy">复制</button><pre><code>teamai.cmd workflow start --describe vibotcode-backend-development --driver skill
+teamai.cmd workflow start vibotcode-backend-development `
+  --driver skill `
+  --confirmed `
+  --inputs '{"task":"实现具体后端需求并说明验收条件"}'</code></pre></div>
+        <h3>运行维护</h3>
+        <div class="codebox"><div class="label">恢复、发布运行状态与取消</div><button class="copy">复制</button><pre><code>teamai.cmd workflow resume
+teamai.cmd workflow resume &lt;run-id&gt;
+teamai.cmd workflow publish &lt;run-id&gt;
+teamai.cmd workflow cancel &lt;run-id&gt;</code></pre></div>
+        <div class="callout warn"><strong>发布运行不等于合并代码</strong><code>workflow publish</code> 只把运行状态发布到 teamai-reports，供其他成员或 runner 继续；TeamAI 不会自动合并 PR。</div>
+      </section>
+
+      <section id="mcp" data-search="mcp context7 playwright chrome devtools 按需 token 临时 隔离 浏览器 console network">
+        <h2>10. 前端 MCP 按需使用</h2>
+        <p>Context7、Playwright MCP 和 Chrome DevTools MCP 不绑定普通 Role 或 Project，也不写入持久 Codex 配置。需要时由 <code>frontend-mcp-session</code> Skill 自动创建只加载所选工具的临时隔离 Codex 辅助进程，结果带回当前会话后进程退出。</p>
+        <table><thead><tr><th>任务</th><th>工具</th><th>会话中直接这样说</th></tr></thead><tbody><tr><td>查询框架、库、API 官方资料</td><td><code>context7</code></td><td>“用 Context7 查询当前 Vue Router 版本的导航守卫写法。”</td></tr><tr><td>页面导航、表单、交互流程、可访问性快照</td><td><code>playwright</code></td><td>“用 Playwright MCP 验证登录后的订单筛选流程。”</td></tr><tr><td>Console、Network、性能、运行时诊断</td><td><code>chrome-devtools</code></td><td>“用 Chrome DevTools MCP 检查该页面的 Network 和 Console。”</td></tr></tbody></table>
+        <div class="callout"><strong>默认行为</strong>默认只启用一个必要工具。任务明确需要联合证据时才组合工具。微信原生小程序默认只选 Context7；仅在目标代码真实承载 H5/WebView 时使用浏览器 MCP。</div>
+        <h3>为什么不是常驻启用</h3>
+        <ul><li>普通会话不承担无关 MCP 工具 Schema 的 Token 开销。</li><li>不修改用户或项目 <code>~/.codex/config.toml</code>。</li><li>辅助进程使用 ephemeral 会话和一次性可写目录，业务仓库不在其可写根中。</li><li>临时禁用其他 MCP、远程 Plugin、浏览器内置工具和 Hooks，只回传最终结果。</li><li>代码修改、测试、提交和发布继续由主会话执行。</li></ul>
+        <h3>维护与故障排查入口</h3>
+        <p>成员正常使用不需要手工执行以下命令。仅在验证预设、定位启动失败或维护版本时使用。</p>
+        <div class="codebox"><div class="label">MCP 维护命令</div><button class="copy">复制</button><pre><code># 自动选择并运行临时辅助进程
+npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-mcp playwright --prompt "验证订单筛选流程"
+
+# 查看、校验和预览预设
+vibotcode-teamai-mcp --list
+vibotcode-teamai-mcp --validate
+vibotcode-teamai-mcp playwright --dry-run
+
+# 仅在明确需要持续会话或人工登录/接管时
+vibotcode-teamai-mcp playwright --interactive --prompt "持续检查登录后的订单流程"</code></pre></div>
+        <h3>凭据与浏览器前置条件</h3>
+        <div class="codebox"><div class="label">可选 · Context7 提高限额</div><button class="copy">复制</button><pre><code>$env:CONTEXT7_API_KEY = Read-Host "Context7 API Key" -MaskInput</code></pre></div>
+        <ul><li>Context7 无 Key 时匿名启动；Key 只从当前进程环境读取，不写入命令、仓库或 Codex 配置。</li><li>Playwright 固定 <code>@playwright/mcp@0.0.86</code>，自动读取 <code>PLAYWRIGHT_BROWSER_PATH</code> 或探测 Chrome/Edge。</li><li>Chrome DevTools 固定 <code>chrome-devtools-mcp@1.15.0</code>，需要满足 Node 版本要求并安装当前稳定版 Chrome。</li><li>两种浏览器 MCP 都使用 <code>--isolated</code>，不要连接日常已登录敏感账号的浏览器资料。</li></ul>
+        <div class="callout danger"><strong>禁止持久注入</strong>不要运行 <code>teamai mcp inject</code>，不要为了 MCP 切换 Project，也不要把个人 API Key 提交到团队仓库。</div>
+      </section>
+
+      <section id="dashboard" data-search="dashboard 看板 3721 session workspace 未归类 状态 失败 发布成功 token scorer">
+        <h2>11. Dashboard 启动与数据解释</h2>
+        <div class="codebox"><div class="label">启动本地看板</div><button class="copy">复制</button><pre><code>teamai.cmd dashboard
+
+# 自定义端口
+teamai.cmd dashboard --port 3800</code></pre></div>
+        <p>默认地址为 <code>http://localhost:3721</code>。保持启动命令所在终端运行，浏览器关闭不等于 Dashboard 服务停止；终端按 <code>Ctrl+C</code> 停止。</p>
+        <table><thead><tr><th>字段</th><th>含义</th><th>判定口径</th></tr></thead><tbody><tr><td>工作流 / 运行</td><td>Workflow run、Skill 会话或已发布会话标识</td><td>以运行 ID 和时间区分不同执行。</td></tr><tr><td>状态</td><td>整个运行的最终状态</td><td>任一步失败、驱动中止、评分或发布链路异常都可能显示失败。</td></tr><tr><td>当前步骤 / 结束点</td><td>正在执行或最终停留的步骤</td><td>空值不一定异常，需结合运行类型与日志。</td></tr><tr><td>时长 / Token</td><td>TeamAI 可观测到的执行耗时与 Token</td><td>外部工具未回传数据时可为 0，不代表没有人工操作。</td></tr><tr><td>定义</td><td>Workflow、Skill、TeamAI 版本与源版本</td><td>用于确认运行是否来自预期发布版本。</td></tr></tbody></table>
+        <h3>工作区会话与未归类会话</h3>
+        <ul><li><strong>工作区会话：</strong>从已完成 workspace scope 接入的业务 Git 仓库启动，可关联该仓库的 TeamAI 项目分区。</li><li><strong>未归类会话：</strong>从用户目录、临时目录、未接入仓库或无法解析 Git 根目录的位置启动。</li></ul>
+        <p>要让新会话正确归类：进入业务仓库，确认 <code>teamai status</code> 能识别配置，从该目录新建 Codex 会话；历史会话不会因为后续执行 init 自动改写归属。</p>
+        <h3>“已发布”但状态“已失败”</h3>
+        <div class="callout warn"><strong>两个字段描述不同阶段</strong>“Skill / 会话已发布”说明发布动作或产物写入成功；顶部运行状态反映整条运行是否完整成功。后续评分、驱动、清理或其他步骤失败时，会出现“发布成功但运行失败”。应打开该 run 检查最终步骤和错误，而不是重复发布。</div>
+        <p>若 Dashboard 无数据，先确认当前会话的 session 策略允许发布、会话从正确 workspace 启动，并检查：</p>
+        <div class="codebox"><div class="label">Dashboard 数据排查</div><button class="copy">复制</button><pre><code>teamai.cmd doctor
+teamai.cmd status
+teamai.cmd session list
+teamai.cmd workflow resume</code></pre></div>
+      </section>
+
+      <section id="knowledge" data-search="知识 recall learning contribute session save push pull search publish scorer 更新时机">
+        <h2>12. 知识更新与会话协作</h2>
+        <h3>12.1 何时更新团队知识</h3>
+        <ul><li>完成一次可复用的故障定位、平台适配或流程改进，并有仓库证据或验证结果。</li><li>发现现有 Skill、Rule、Doc 与真实项目不一致，需要修正文档或适用边界。</li><li>多个成员重复遇到同一问题，经验已具备稳定复用价值。</li><li>PR/MR 合并后形成新的团队约定、接口事实或维护流程。</li></ul>
+        <p>临时猜测、个人偏好、未验证方案、密钥、个人路径和项目专属敏感数据不应进入团队知识。</p>
+        <h3>12.2 Recall 检索</h3>
+        <div class="codebox"><div class="label">知识检索与状态</div><button class="copy">复制</button><pre><code>teamai.cmd recall "要查询的问题"
+teamai.cmd recall --depth route "入口在哪里"
+teamai.cmd recall --depth lookup "完整追踪某模块"
+teamai.cmd recall --check "只检查是否相关"
+teamai.cmd recall status</code></pre></div>
+        <p><code>route</code> 只找入口，<code>context</code> 是默认模块级深度，<code>lookup</code> 做完整图遍历。除代码修改、调试和设计任务外，模块、页面、组件、服务、入口、调用关系、扩展方式、协议、边界和历史实现经验等项目知识问答也应先召回，再读取命中的原始文件。</p>
+        <div class="codebox"><div class="label">VisualComponent 验收查询</div><button class="copy">复制</button><pre><code>teamai.cmd recall --check "项目内可视化组件有哪些 VisualComponent visualization components"
+teamai.cmd recall "项目内可视化组件有哪些 VisualComponent visualization components"</code></pre></div>
+        <p class="expected">在 <code>eshop-admin-equity</code> 的 <code>frontend + frontend-pc</code> 场景中，第一条应返回 <code>RELEVANT</code>，并命中《VisualComponent 可视化搭建器的模块协议与扩展边界》。<code>NOT_RELEVANT</code> 仍说明检索管道可用；<code>Nothing was searched:</code> 或 <code>Recall skips the older index</code> 必须按配置/索引故障处理。</p>
+        <h3>12.3 贡献 Learning</h3>
+        <div class="codebox"><div class="label">发布一份已审定经验</div><button class="copy">复制</button><pre><code>teamai.cmd contribute `
+  --file "&lt;learning-file.md&gt;" `
+  --title "经验标题" `
+  --namespace "&lt;active-namespace&gt;" `
+  --scope workspace
+teamai.cmd doctor --json</code></pre></div>
+        <p>namespace 必须是当前激活并允许的 learnings namespace。<code>Saved locally</code> 或“可重试队列”只表示内容已保留在当前 workspace，尚未完成团队发布，即使命令退出码为 0 也不能按成功处理。只有远端发布完成，且随后 doctor 的 <code>Contributed learnings are published</code> 为 <code>ok: true</code>，才算知识推送成功。若提示 CLI 或 workspace 未初始化，先在业务仓库根目录检查 <code>status --all</code> 和 <code>doctor --json</code>，不要用 user-scope init 修复 workspace。多人采用且高置信度的 Learning 可通过 <code>teamai recall promote</code> 候选流程提升为 Skill、Rule 或 Doc。</p>
+        <h3>12.4 Session 记录与团队同步</h3>
+        <div class="codebox"><div class="label">会话常用命令</div><button class="copy">复制</button><pre><code>teamai.cmd session platforms
+teamai.cmd session save
+teamai.cmd session list
+teamai.cmd session list --finished --all
+teamai.cmd session show &lt;session-id&gt;
+teamai.cmd session search "关键词"
+teamai.cmd session push
+teamai.cmd session pull</code></pre></div>
+        <div class="callout"><strong>当前发布策略</strong>交互会话发布策略为询问成员后执行，非交互环境默认不自动发布。Session 内容会经过隐私清理，但发布前仍应检查凭据、个人信息、内部地址和无关上下文。</div>
+        <h3>12.5 推荐时机</h3>
+        <table><thead><tr><th>动作</th><th>推荐时机</th><th>不应触发的情况</th></tr></thead><tbody><tr><td><code>pull</code></td><td>开工前、版本发布后、切换场景后</td><td>每条提示词都重复执行</td></tr><tr><td>Recall</td><td>复杂改动、调试、设计决策，以及项目模块/组件/服务/架构问答前</td><td>用户已提供完整上下文，或本地文件已直接完整回答且不需要团队历史</td></tr><tr><td>Learning</td><td>结论稳定、可复用、有证据</td><td>一次性猜测或未验证假设</td></tr><tr><td>Session publish</td><td>成员确认会话值得共享或评分</td><td>包含敏感内容、未完成或纯噪声会话</td></tr><tr><td>远程 push / PR</td><td>资源检查与隔离 pull 验证完成后</td><td>仅因本地能读取就直接发布</td></tr></tbody></table>
+      </section>
+
+      <section id="publishing" data-search="资源 创建 发布 push skill rule agent workflow docs learning branch review pull request namespace">
+        <h2>13. 创建和发布团队资源</h2>
+        <p>TeamAI CLI 负责发现、校验、分发和发布，不提供通用的 Skill 脚手架。内容可由成员或 Agent 创建；TeamAI 负责把资源放入正确 namespace，并通过分支和 Pull Request 发布。</p>
+        <h3>13.1 创建 Skill</h3>
+        <div class="codebox"><div class="label">本地草稿结构</div><button class="copy">复制</button><pre><code>$HOME/.codex/skills/&lt;skill-name&gt;/
+├─ SKILL.md
+└─ references/</code></pre></div>
+        <p>不要直接修改 TeamAI 投递到 <code>$HOME/.agents/skills</code> 的副本。创建后先执行：</p>
+        <div class="codebox"><div class="label">本地发现与发布</div><button class="copy">复制</button><pre><code>teamai.cmd list skills --source local
+teamai.cmd skill show &lt;skill-name&gt;
+
+# 发布到 Role
+teamai.cmd push --skill "$HOME\.codex\skills\&lt;skill-name&gt;" --role frontend
+
+# 发布到 Project
+teamai.cmd push --skill "$HOME\.codex\skills\&lt;skill-name&gt;" --project frontend-mini-program
+
+# 仅真正全员通用的资源
+teamai.cmd push --skill "$HOME\.codex\skills\&lt;skill-name&gt;" --shared</code></pre></div>
+        <h3>13.2 其他资源</h3>
+        <table><thead><tr><th>资源</th><th>团队仓库位置</th><th>发布方式</th></tr></thead><tbody><tr><td>Rule</td><td><code>rules/&lt;namespace&gt;/</code></td><td>团队仓库分支直接修改</td></tr><tr><td>Agent</td><td><code>agents/&lt;namespace&gt;/*.yaml</code></td><td>文件名与 name 一致，分支发布</td></tr><tr><td>Workflow</td><td><code>workflows/&lt;namespace&gt;/*.yaml</code></td><td>解析与 describe 验证后分支发布</td></tr><tr><td>Doc</td><td><code>docs/&lt;namespace&gt;/*.md</code></td><td>分支修改或知识导入</td></tr><tr><td>Learning</td><td><code>learnings/&lt;namespace&gt;/*.md</code></td><td>贡献或导入流程，保留证据</td></tr></tbody></table>
+        <p>官方 0.31.0 没有通用 <code>push --file</code> 或 <code>push --path</code>。除单个 Skill 外，多文件、manifest 和 namespace 变更应直接在团队仓库独立分支完成。</p>
+        <h3>13.3 发布前门禁</h3>
+        <ol><li>名称、目录、frontmatter 和内部引用有效。</li><li>namespace 已由对应 Role 或 Project 声明。</li><li>合法组合能拉取资源，错误组合不能获得执行能力。</li><li>Workflow 输入、Agent、输出和 invoke 策略正确。</li><li>无密钥、个人信息、内网地址、个人路径或错误业务假设。</li><li>来源与适用边界记录在 provenance 文档。</li><li>分支健康检查 <code>fail = 0</code>，并逐条确认 warning。</li></ol>
+        <div class="codebox"><div class="label">分支健康与消费端验证</div><button class="copy">复制</button><pre><code>teamai.cmd review --branch &lt;branch&gt; --json
+
+# PR 合并后，消费端
+teamai.cmd pull --force
+teamai.cmd doctor
+teamai.cmd list skills --source repo</code></pre></div>
+        <div class="callout warn"><strong>当前预期分支健康</strong>官方 0.31.0 仍对使用 <code>invoke</code> 的 Workflow 报低于 0.28.0 的旧消费端兼容 warning。本仓库正常预期为 <code>0 fail / 6 warn / 0 info</code>，6 条必须全部是现有 6 个 Workflow 的 invoke 提醒；出现其他 warning 或任意 fail 时禁止发布。</div>
+        <h3>13.4 CLI 统一升级流程</h3>
+        <ol><li>在维护分支更新 <code>workspace-profiles.json</code> 的 <code>defaults.teamaiVersion</code>，并同步 README、兼容性文档和本手册。</li><li>管理员安装候选精确版本，运行 <code>npm run check</code> 与分支健康检查。</li><li>在隔离 HOME 和临时业务仓库中至少验证一个前端、一个小程序、一个后端和一个审查 Profile 的 <code>init → pull → doctor</code>。</li><li>合并后通知成员安装同一精确版本，再执行 <code>pull --force</code>、<code>doctor</code> 并新建会话。</li><li>确认 Dashboard、Hooks、Workflow 和按需 MCP 无回归后，更新团队基线。</li></ol>
+        <div class="callout danger"><strong>禁止成员单独先升级</strong>CLI 与仓库 schema、Workflow invoke、Session 策略和接入脚本需要同版本验证；个人提前升级会造成团队行为不一致。</div>
+      </section>
+
+      <section id="commands" data-search="命令 速查 init pull status doctor list role project hooks dashboard workflow recall session review push">
+        <h2>14. 常用命令速查</h2>
+        <table><thead><tr><th>目的</th><th>命令</th><th>说明</th></tr></thead><tbody>
+          <tr><td>查看版本</td><td><code>teamai.cmd --version</code></td><td>应为团队锁定的 0.31.0。</td></tr>
+          <tr><td>检查差异</td><td><code>teamai.cmd status</code></td><td>查看本地与团队资源差异；<code>--all</code> 检查所有项目分区。</td></tr>
+          <tr><td>同步资源</td><td><code>teamai.cmd pull --force</code></td><td>强制重新投递当前 Role 与 Project 资源。</td></tr>
+          <tr><td>诊断</td><td><code>teamai.cmd doctor</code></td><td><code>--json</code> 供 CI；<code>--fix</code> 仅清理已识别的失效运行状态。</td></tr>
+          <tr><td>查看 Role</td><td><code>teamai.cmd roles list</code></td><td>列出定义与当前选择。</td></tr>
+          <tr><td>切换 Role</td><td><code>teamai.cmd roles set &lt;id&gt;</code></td><td>切换后必须 pull 并新建会话。</td></tr>
+          <tr><td>查看 Project</td><td><code>teamai.cmd projects list</code></td><td>列出定义与当前目录激活项。</td></tr>
+          <tr><td>切换 Project</td><td><code>teamai.cmd projects set &lt;id&gt;</code></td><td>可传多个，但本团队业务场景通常只选一个。</td></tr>
+          <tr><td>查看资源</td><td><code>teamai.cmd list &lt;type&gt;</code></td><td>type：skills、rules、docs、env、agents、hooks、mcp、workflows。</td></tr>
+          <tr><td>Hook 状态</td><td><code>teamai.cmd hooks list</code></td><td>查看内置和团队 Hook 的安装与有效状态。</td></tr>
+          <tr><td>启动看板</td><td><code>teamai.cmd dashboard</code></td><td>默认端口 3721。</td></tr>
+          <tr><td>描述 Workflow</td><td><code>teamai.cmd workflow start --describe &lt;name&gt;</code></td><td>不创建运行，只显示输入和调用要求。</td></tr>
+          <tr><td>恢复 Workflow</td><td><code>teamai.cmd workflow resume</code></td><td>列出或继续当前机器可恢复的 run。</td></tr>
+          <tr><td>检索知识</td><td><code>teamai.cmd recall "query"</code></td><td>默认 context 深度。</td></tr>
+          <tr><td>会话列表</td><td><code>teamai.cmd session list</code></td><td>查看当前 Project 的团队会话。</td></tr>
+          <tr><td>分支健康</td><td><code>teamai.cmd review --branch &lt;branch&gt; --json</code></td><td>资源发布前只读检查。</td></tr>
+          <tr><td>发布 Skill</td><td><code>teamai.cmd push --skill &lt;path&gt; --role|--project|--shared</code></td><td>选择一个明确 namespace 目标。</td></tr>
+        </tbody></table>
+        <div class="callout"><strong>macOS 命令替换</strong>把 <code>teamai.cmd</code> 替换为 <code>teamai</code>，把 <code>npx.cmd</code> 替换为 <code>npx</code>。其余参数一致，入口会通过 <code>process.platform</code> 自动选择平台命令。</div>
+      </section>
+
+      <section id="troubleshooting" data-search="故障 排查 github unavailable filename too long rules invoke denied missing dashboard no data macos mcp">
+        <h2>15. 常见问题与处理</h2>
+        <details open><summary>GitHub authentication unavailable</summary><div><p>Provider 为 <code>github</code> 时需要 <code>gh</code> 安装且已认证。执行 <code>gh auth status</code>；不需要 GitHub API/PR 能力时，重新用 <code>--provider git</code> 接入。SSH 仓库仍由现有 Git 凭据访问。</p></div></details>
+        <details><summary>知识推送或归档提示 CLI / workspace 未初始化</summary><div><p>不需要再做一次全局初始化。进入业务 Git 仓库根目录，确认 CLI 为 0.31.0，然后执行 <code>teamai.cmd status --all</code> 和 <code>teamai.cmd doctor --json</code>。当前 partition 必须是 <code>[active]</code>，doctor 的内部 scope 必须是 <code>project</code>。若仍异常，重新运行统一 setup 入口；不要依赖固定的 <code>~/.teamai/team-repo</code> 路径。</p></div></details>
+        <details><summary>新设备没有 user scope</summary><div><p>这是正常状态。统一入口会自动改用 <code>--no-inherit-user-scope</code> 并继续 workspace 初始化。只有已经存在有效 user scope 时才继承；不要为了 workspace 接入额外执行 user-scope init。</p></div></details>
+        <details><summary>项目知识没有自动召回</summary><div><p>先确认项目与 Hooks 已信任，关闭旧会话并从业务仓库根目录新建会话。再运行 <code>recall --check</code> 验证查询。旧会话不会热加载 0.31.0 的 <code>rules/teamai-recall/RULE.md</code> 覆盖。</p></div></details>
+        <details><summary>执行 init 后没有生成业务仓库内的 ./teamai 目录</summary><div><p>这是 workspace scope 的正常行为。配置与团队 checkout 位于 <code>~/.teamai/projects</code> 的隔离分区，Skills/Rules 投递到 Agent 对应目录。不要依赖内部 hash 路径；使用 <code>teamai status</code>、<code>doctor</code> 和 <code>list</code> 检查。</p></div></details>
+        <details><summary>没有看到预期的 Skill、Agent 或 Workflow</summary><div><div class="codebox"><button class="copy">复制</button><pre><code>teamai.cmd roles list
+teamai.cmd projects list
+teamai.cmd pull --force
+teamai.cmd doctor</code></pre></div><p>确认组合合法并重新打开 Agent 会话。</p></div></details>
+        <details><summary>Rules 没有生效</summary><div><p>检查 Codex 项目信任和 TeamAI Hooks 信任。完成信任后必须新建会话；仅重新 pull 不会给已打开会话热注入 Rules。</p></div></details>
+        <details><summary>Workflow 报 invoke denied 或 not runnable</summary><div><p>先强制 pull，再用 <code>workflow start --describe &lt;name&gt; --driver skill</code> 查看要求。<code>invoke: ask</code> 需要成员确认和 <code>--confirmed</code>。如果当前 Role 无执行能力，应切换合法场景，不要绕过隔离。</p></div></details>
+        <details><summary>前端加载了错误的平台规则</summary><div><p>根据真实运行端重新选择 Project，例如 <code>projects set frontend-mobile</code>，然后 <code>pull --force</code>、<code>doctor</code> 并新建会话。</p></div></details>
+        <details><summary>团队仓库更新后本地没有变化</summary><div><p>确认 SSH 权限与远端地址，然后执行 <code>teamai pull --force</code> 和 <code>teamai status</code>。若工作区被固定到 <code>--team-ref</code>，先确认是否仍需固定版本。</p></div></details>
+        <details><summary>Windows 报 Filename too long</summary><div><div class="codebox"><button class="copy">复制</button><pre><code>git config --global core.longpaths true
+teamai.cmd pull --force</code></pre></div><p>若失败发生在首次 clone，设置后重新运行原接入命令。</p></div></details>
+        <details><summary>Dashboard 没有数据或会话未归类</summary><div><p>确认会话从已接入的业务 Git 仓库启动，<code>status</code> 能识别 workspace，并确认该会话已按策略发布。历史会话不会在 init 后自动迁移归类。</p></div></details>
+        <details><summary>MCP 没有自动启动</summary><div><p>确认当前场景已拉取 <code>frontend-mcp-session</code> Skill；明确说出目标工具和任务。Playwright 需要可探测浏览器，Chrome DevTools 还需满足 Node 版本。维护者可运行 <code>vibotcode-teamai-mcp --validate</code> 和对应 <code>--dry-run</code>。</p></div></details>
+        <details><summary>macOS 找不到 teamai.cmd 或 npx.cmd</summary><div><p>macOS 使用 <code>teamai</code> 和 <code>npx</code>。官方一行入口和共享 Node 脚本会自动识别平台；不要把 Windows 的 <code>.cmd</code> 后缀复制到 macOS。</p></div></details>
+      </section>
+
+      <section id="acceptance" data-search="验收 清单 checklist windows macos onboarding resources workflow mcp dashboard release">
+        <h2>16. 功能使用验收清单</h2>
+        <p>以下项目可直接勾选。刷新页面后勾选状态会重置，适合每次版本验证重新执行。</p>
+        <h3>A. 环境与跨平台</h3>
+        <ul class="checklist">
+          <li><label><input type="checkbox"><span><strong>CLI 版本正确</strong><br><span class="expected"><code>teamai --version</code> 或 <code>teamai.cmd --version</code> 输出 0.31.0。</span></span></label></li>
+          <li><label><input type="checkbox"><span><strong>Windows 长路径开启</strong><br><span class="expected"><code>git config --get core.longpaths</code> 输出 true；macOS 跳过该项。</span></span></label></li>
+          <li><label><input type="checkbox"><span><strong>平台命令自动识别</strong><br><span class="expected">Windows 使用 .cmd/where.exe，macOS 使用无后缀命令/which，入口无平台脚本分叉。</span></span></label></li>
+        </ul>
+        <h3>B. 工作区接入</h3>
+        <ul class="checklist">
+          <li><label><input type="checkbox"><span><strong>一行命令可启动菜单</strong><br><span class="expected">从业务仓库根目录运行，显示场景选择且识别实际 Git 根。</span></span></label></li>
+          <li><label><input type="checkbox"><span><strong>安全取消有效</strong><br><span class="expected">输入 0、q 或非法值不会执行 init/pull；非法值返回非零。</span></span></label></li>
+          <li><label><input type="checkbox"><span><strong>Profile 非交互接入有效</strong><br><span class="expected"><code>--profile frontend-pc-dev</code> 自动选择 frontend + frontend-pc。</span></span></label></li>
+          <li><label><input type="checkbox"><span><strong>非法 Role/Project 被拒绝</strong><br><span class="expected">入口在执行 TeamAI 前停止，不产生错误资源投递。</span></span></label></li>
+          <li><label><input type="checkbox"><span><strong>github 与 git Provider 均符合预期</strong><br><span class="expected">github 检查 gh；git 只依赖现有 Git/SSH，不宣称可创建 PR。</span></span></label></li>
+          <li><label><input type="checkbox"><span><strong>无 user scope 可正常接入</strong><br><span class="expected">入口使用 workspace-only 模式，不要求额外全局初始化。</span></span></label></li>
+          <li><label><input type="checkbox"><span><strong>Partition 与 Recall 门禁有效</strong><br><span class="expected">当前 partition 为 active；doctor 为 project scope 且 recallEnabled；recall --check 返回标准结果。</span></span></label></li>
+        </ul>
+        <h3>C. 资源与会话</h3>
+        <ul class="checklist">
+          <li><label><input type="checkbox"><span><strong>Role / Project 正确</strong><br><span class="expected"><code>roles list</code>、<code>projects list</code> 与所选 Profile 一致。</span></span></label></li>
+          <li><label><input type="checkbox"><span><strong>pull 投递完整</strong><br><span class="expected">目标 Skills、Rules、Agent、Workflow 可由 list 命令发现。</span></span></label></li>
+          <li><label><input type="checkbox"><span><strong>Rules 在新会话生效</strong><br><span class="expected">项目和 Hooks 已信任；新建会话能看到团队规则，不把旧会话结果作为验收。</span></span></label></li>
+          <li><label><input type="checkbox"><span><strong>Dashboard 会话归类正确</strong><br><span class="expected">从业务仓库启动的新会话归入对应 workspace；用户目录会话保持未归类。</span></span></label></li>
+          <li><label><input type="checkbox"><span><strong>项目知识问答自动召回</strong><br><span class="expected">新会话询问可视化组件时触发 recall，并命中 VisualComponent Learning。</span></span></label></li>
+        </ul>
+        <h3>D. Workflow 与审查</h3>
+        <ul class="checklist">
+          <li><label><input type="checkbox"><span><strong>6 个 Workflow 均可描述</strong><br><span class="expected"><code>--describe</code> 能解析输入、Agent、invoke 和 workspace 权限。</span></span></label></li>
+          <li><label><input type="checkbox"><span><strong>只读 Workflow 不修改文件</strong><br><span class="expected">自检与审查为 workspace: read-only，输出包含验证缺口与残余风险。</span></span></label></li>
+          <li><label><input type="checkbox"><span><strong>后端开发需要确认</strong><br><span class="expected">Agent driver 未带 --confirmed 时不能绕过 invoke: ask。</span></span></label></li>
+          <li><label><input type="checkbox"><span><strong>前端审查身份唯一</strong><br><span class="expected">调用 finance-frontend-code-review，不出现旧 frontend-code-review 双份 Skill。</span></span></label></li>
+        </ul>
+        <h3>E. MCP</h3>
+        <ul class="checklist">
+          <li><label><input type="checkbox"><span><strong>普通场景无持久 MCP</strong><br><span class="expected">Role/Project manifest 不投递 resources.mcp，Codex 配置未被修改。</span></span></label></li>
+          <li><label><input type="checkbox"><span><strong>自然语言可触发</strong><br><span class="expected">Context7、Playwright、Chrome DevTools 分别按任务启动临时辅助进程。</span></span></label></li>
+          <li><label><input type="checkbox"><span><strong>隔离与清理正确</strong><br><span class="expected">辅助进程只加载所选工具，业务仓库不可写，退出后无持久配置和临时目录残留。</span></span></label></li>
+          <li><label><input type="checkbox"><span><strong>预设校验通过</strong><br><span class="expected"><code>vibotcode-teamai-mcp --validate</code> 与三个工具的 dry-run 符合锁定版本。</span></span></label></li>
+        </ul>
+        <h3>F. 发布门禁</h3>
+        <ul class="checklist"><li><label><input type="checkbox"><span><strong>仓库检查通过</strong><br><span class="expected"><code>npm run check</code> 通过；Platform check 的 Windows/macOS 矩阵通过。</span></span></label></li><li><label><input type="checkbox"><span><strong>Branch health 符合基线</strong><br><span class="expected">0 fail / 6 预期 invoke warnings / 0 info，无额外 warning。</span></span></label></li><li><label><input type="checkbox"><span><strong>隔离消费端验证完成</strong><br><span class="expected">至少一个合法组合 init/pull 成功；相关 Agent、Skill、Workflow 与规则完整。</span></span></label></li></ul>
+      </section>
+
+      <section id="appendix" data-search="附录 profiles 目录 版本 来源 authority 23">
+        <h2>17. 附录</h2>
+        <h3>17.1 全部 23 个 Profile</h3>
+        <table><thead><tr><th>类别</th><th>Profile ID</th></tr></thead><tbody><tr><td>通用</td><td><code>common</code></td></tr><tr><td>前端开发</td><td><code>frontend-pc-dev</code>、<code>frontend-mobile-dev</code>、<code>frontend-mini-program-dev</code></td></tr><tr><td>前端审查</td><td><code>frontend-pc-review</code>、<code>frontend-mobile-review</code>、<code>frontend-mini-program-review</code></td></tr><tr><td>后端开发</td><td><code>center-platform-dev</code>、<code>center-gateway-dev</code>、<code>center-point-dev</code>、<code>center-vip-dev</code>、<code>center-manage-dev</code>、<code>center-mall-dev</code>、<code>center-chain-dev</code>、<code>xxl-job-dev</code></td></tr><tr><td>后端审查</td><td><code>center-platform-review</code>、<code>center-gateway-review</code>、<code>center-point-review</code>、<code>center-vip-review</code>、<code>center-manage-review</code>、<code>center-mall-review</code>、<code>center-chain-review</code>、<code>xxl-job-review</code></td></tr></tbody></table>
+        <h3>17.2 团队仓库目录</h3>
+        <div class="codebox"><div class="label">主要目录职责</div><pre><code>manifest/     Role 与 Project namespace 声明
+agentsmd/     Session Hook 注入的共享工作协议与项目上下文
+skills/       团队 Skills
+rules/        会话规则
+agents/       Agent 定义
+workflows/    Workflow 定义
+docs/         团队文档与本手册
+learnings/    团队经验
+scripts/      跨平台接入、MCP 与验证入口
+tests/        平台运行时自动化测试
+.github/      Windows / macOS CI</code></pre></div>
+        <h3>17.3 事实优先级</h3>
+        <ol><li>用户本次明确需求与验收标准。</li><li>目标业务仓库的 AGENTS、README、构建配置、接口和相邻代码。</li><li>当前 TeamAI Role/Project 投递的团队规则、Skill、Doc 与 Learning。</li><li>通用建议或外部资料。</li></ol>
+        <p>手册根据 TeamAI CLI 0.31.0 和 2026-12-05 的当前团队配置编制。后续 CLI、Profile、Workflow、namespace、Recall 覆盖或 MCP 预设变化时，应同步更新手册元信息、命令和验收基线。</p>
+      </section>
+
+      <div class="footer">VibotCode TeamAI · 单文件离线手册 · 可直接浏览器打开或打印为 PDF。命令示例默认展示 Windows PowerShell；macOS 替换可执行文件后缀即可。</div>
+    </main>
+  </div>
+  <script>
+    (() => {
+      const copyText = async (text) => {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+      };
+
+      document.querySelectorAll('.copy').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const code = button.closest('.codebox')?.querySelector('code')?.textContent || '';
+          try {
+            await copyText(code);
+            const original = button.textContent;
+            button.textContent = '已复制';
+            setTimeout(() => { button.textContent = original; }, 1200);
+          } catch {
+            button.textContent = '复制失败';
+          }
+        });
+      });
+
+      document.querySelectorAll('.platform-switch').forEach((switcher) => {
+        switcher.addEventListener('click', (event) => {
+          const button = event.target.closest('button[data-platform]');
+          if (!button) return;
+          const group = switcher.dataset.switch;
+          switcher.querySelectorAll('button').forEach((item) => item.classList.toggle('active', item === button));
+          document.querySelectorAll(`.platform-block[data-group="${group}"]`).forEach((block) => {
+            block.hidden = block.dataset.platform !== button.dataset.platform;
+          });
+        });
+      });
+
+      const search = document.getElementById('manual-search');
+      const sections = [...document.querySelectorAll('main section')];
+      const noResults = document.getElementById('no-results');
+      search.addEventListener('input', () => {
+        const query = search.value.trim().toLocaleLowerCase('zh-CN');
+        let visible = 0;
+        sections.forEach((section) => {
+          const content = `${section.dataset.search || ''} ${section.textContent}`.toLocaleLowerCase('zh-CN');
+          const match = !query || content.includes(query);
+          section.hidden = !match;
+          if (match) visible += 1;
+        });
+        noResults.style.display = visible ? 'none' : 'block';
+      });
+
+      const links = [...document.querySelectorAll('.sidebar a')];
+      const observer = new IntersectionObserver((entries) => {
+        const active = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (!active) return;
+        links.forEach((link) => link.classList.toggle('active', link.hash === `#${active.target.id}`));
+      }, { rootMargin: '-72px 0px -72% 0px', threshold: 0 });
+      sections.forEach((section) => observer.observe(section));
+    })();
+  </script>
+</body>
+</html>

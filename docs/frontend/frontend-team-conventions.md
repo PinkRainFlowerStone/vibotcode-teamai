@@ -31,7 +31,7 @@ Use each repository's scripts rather than a generic command list. Platform selec
 
 ## TeamAI CLI Compatibility
 
-- The supported published CLI contract for this resource set is `teamai-cli@0.30.0` (`v0.30.0`, released 2026-11-11). Skills use standard `SKILL.md` frontmatter; agents use the canonical YAML fields `name`, `description`, `instructions`, optional `tools`, `model` and `targets`; rules and docs remain Markdown resources.
+- The supported published CLI contract for this resource set is `teamai-cli@0.31.0`. Skills use standard `SKILL.md` frontmatter; agents use the canonical YAML fields `name`, `description`, `instructions`, optional `tools`, `model` and `targets`; rules and docs remain Markdown resources.
 - Frontend self-check and review workflows use only the published `v1alpha1` workflow schema: declared string inputs, `defaults.inputs`, `invoke: allow`, prompt-step `workspace: read-only`, named agent references and typed output schemas.
-- The published `v0.30.0` contract merges Role and Project namespaces. The `frontend` role supplies PC/mobile Web development, `frontend-mini-program` supplies native mini-program development, and `frontend-review` supplies review; the project supplies only platform context. Do not depend on `sharing.namespaceMerge` or other later `main`-branch behavior.
+- The published `v0.31.0` contract merges Role and Project namespaces. The `frontend` role supplies PC/mobile Web development, `frontend-mini-program` supplies native mini-program development, and `frontend-review` supplies review; the project supplies only platform context. Do not depend on unreleased `main`-branch behavior.
 
