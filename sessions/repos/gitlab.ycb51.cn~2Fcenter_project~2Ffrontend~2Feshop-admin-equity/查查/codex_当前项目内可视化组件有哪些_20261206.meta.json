@@ -1,0 +1,63 @@
+{
+  "agent": {
+    "v": 1,
+    "tool": {
+      "name": "codex"
+    },
+    "model": {
+      "requested": "gpt-5.6-sol",
+      "reported": "gpt-5.6-sol"
+    },
+    "team": {
+      "revision": "4e256325239aa02aeb38b5a9de2860c397d249ec",
+      "localChanges": false,
+      "selection": {
+        "scope": "project",
+        "primaryRole": "frontend",
+        "additionalRoles": [],
+        "projects": [
+          "frontend-pc"
+        ],
+        "inheritUserScope": false
+      }
+    },
+    "project": {
+      "commit": "5323432605b3c7b9e89ce79830334f42faa32532",
+      "dirty": false
+    },
+    "teamai": "0.31.0",
+    "driver": "session",
+    "fingerprint": "f8ac4dceb7c9372f63edf096444aa006f3e41d2d99a9757760f6d7c3fd30c76d"
+  },
+  "origin": {
+    "platform": "codex",
+    "title": "当前项目内可视化组件有哪些",
+    "author": "查查",
+    "cwd": ".",
+    "repoIdentity": "gitlab.ycb51.cn/center_project/frontend/eshop-admin-equity",
+    "createdAt": "2026-12-06T05:39:47.565Z",
+    "sessionId": "01a249dd-92d0-7fa3-b97b-19710883be8e"
+  },
+  "migration": {
+    "migratedAt": null,
+    "sourcePlatform": null,
+    "targetPlatform": null,
+    "fidelityScore": 1,
+    "degradations": []
+  },
+  "sync": {
+    "version": 1,
+    "pushedAt": "2026-12-06T05:48:56.292Z"
+  },
+  "status": "active",
+  "commits": {
+    "start": {
+      "commit": "5323432605b3c7b9e89ce79830334f42faa32532",
+      "dirty": false
+    },
+    "end": {
+      "commit": "5323432605b3c7b9e89ce79830334f42faa32532",
+      "dirty": false
+    }
+  }
+}

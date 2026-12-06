@@ -1,7 +1,7 @@
 {
   "version": 1,
   "repoIdentity": "gitlab.ycb51.cn/center_project/frontend/eshop-admin-equity",
-  "updatedAt": "2026-11-24T11:31:41.994Z",
+  "updatedAt": "2026-12-06T05:48:56.294Z",
   "sessions": [
     {
       "sessionName": "codex_读取该项目src-visualcomponent组件的设计方式-支持场景-已有组件_20261124",
@@ -22,6 +22,30 @@
         },
         "end": {
           "commit": "4dd24f607e42908bc54f6542fa2eb44a3f3e0319",
+          "dirty": false
+        }
+      }
+    },
+    {
+      "sessionName": "codex_当前项目内可视化组件有哪些_20261206",
+      "author": "查查",
+      "platform": "codex",
+      "title": "当前项目内可视化组件有哪些",
+      "cwd": ".",
+      "repoIdentity": "gitlab.ycb51.cn/center_project/frontend/eshop-admin-equity",
+      "messageCount": 8,
+      "createdAt": "2026-12-06T05:39:47.565Z",
+      "updatedAt": "2026-12-06T05:40:18.261Z",
+      "status": "active",
+      "sessionId": "01a249dd-92d0-7fa3-b97b-19710883be8e",
+      "teamRevision": "4e256325239aa02aeb38b5a9de2860c397d249ec",
+      "commits": {
+        "start": {
+          "commit": "5323432605b3c7b9e89ce79830334f42faa32532",
+          "dirty": false
+        },
+        "end": {
+          "commit": "5323432605b3c7b9e89ce79830334f42faa32532",
           "dirty": false
         }
       }
