@@ -1,0 +1,132 @@
+---
+title: "VisualComponent 低代码页面装修模块协议与扩展检查清单"
+author: 查查
+date: 2026-12-06
+tags: [workflow, pattern, best-practice, config]
+related:
+  SUPERSEDES: [learnings/visualcomponent-可视化搭建器的模块协议与扩展边界-2026-11-24-0jap66.md]
+session: { platform: codex, sessionId: 01a249dd-92d0-7fa3-b97b-19710883be8e }
+---
+
+## Context
+
+`eshop-admin-equity/src/VisualComponent` 不是普通 Vue 组件库，而是运营后台的可视化搭建器、低代码页面编辑器和页面装修引擎：它通过拖拽模块生成页面 JSON，再由商城 C 端按相同模块 ID 和数据协议渲染。
+
+排查、新增或修改装修组件时，不能只看目录名或 README。事实来源应依次是模块 `index.js`、`modules/index.js` 注册逻辑、`VisualSelect.vue` 的过滤逻辑、编辑器保存/初始化逻辑、实际业务调用方以及 C 端同协议实现。README 当前存在滞后，例如遗漏“文章资讯”，并把实际的 `ImageSingle` 写成 `ImageOne`。
+
+本知识同时适用于以下检索表述：VisualComponent、可视化搭建、页面搭建、页面装修、店铺装修、低代码编辑器、组件注册、装修模块、物料协议、模块 schema、配置面板、手机预览、运行时渲染、C 端 JSON 协议。
+
+## Solution
+
+### 1. 编辑器、业务模块与基础控件的边界
+
+编辑器采用选择区、手机预览区、配置区的组合结构：
+
+- `VisualSelect` 展示可拖拽物料，并按分组、`canUse` 和页面类型过滤。
+- `VisualPreview` 在手机尺寸容器中完成预览、排序、选中和嵌套交互。
+- 当前模块的 `Edit.vue` 构成配置面板；页面配置与模块配置由根编辑器统一管理。
+- 根组件通过 `provide/inject` 共享 `visualConfig`、`pageConfig`、`pageType`、未保存检查和父容器定位能力。
+
+`src/VisualComponent/modules` 是可被用户加入页面、进入持久化 JSON 的一级业务模块；`src/VisualComponent/components` 是编辑器内部复用控件，例如上传、颜色、圆角、边距、事件、列表和校验组件。后者不应被统计为可拖拽物料，也不应直接成为 C 端装修协议的一部分。
+
+### 2. 模块自动注册协议
+
+一级模块采用固定结构：
+
+```text
+modules/ModuleName/
+├── index.js
+├── Select.vue
+├── Preview.vue
+└── Edit.vue
+```
+
+缩略图等资源按模块需要附加。`modules/index.js` 使用 `import.meta.glob('./*/index.js', { eager: true })` 自动发现模块。只有同时导出 `Select`、`Preview`、`Edit`、`config` 的目录才会被注册，随后生成：
+
+- `selectComponents[ModuleNameSelect]`
+- `previewComponents[ModuleNamePreview]`
+- `editComponents[ModuleNameEdit]`
+- `modulesMap[id]`
+- `modulesList`
+
+因此新增模块不需要手改总注册表，但目录名必须能被当前正则识别，四项导出缺一不可，模块 `id` 必须稳定且全局唯一。
+
+`config` 的关键字段包括：
+
+- `id`：跨管理端、持久化数据和 C 端运行时的稳定协议标识。
+- `meta.title`、`meta.sort`、`meta.type`：展示名、排序与分组。
+- `meta.acceptType`：允许使用的页面类型。
+- `meta.multiple`：是否允许同类模块重复添加。
+- `meta.nestable`：是否允许进入容器。
+- `meta.canUse`：是否出现在左侧选择面板；未配置或为 `true` 才显示。
+- `data`：新建实例的默认业务数据。
+- `visible`：时间、渠道等可见性结构。
+
+### 3. 页面 JSON 与运行时契约
+
+持久化结构的核心是：
+
+```js
+{
+  pageConfig,
+  moduleList: [{ id, vid, visible, data }]
+}
+```
+
+初始化时通过 `modulesMap[id]` 补回模块目录名、元数据和 Vue 组件实现。`vid` 是页面内实例 ID，用于区分多个相同模块，不能用稳定模块 `id` 代替。
+
+管理端与 C 端必须保持同名模块、同 ID 和向后兼容的数据结构。修改默认值不等于迁移历史 JSON；字段改名、删除或语义变化必须同时评估旧页面回显与 C 端运行时兼容性。未知模块 ID、缺失字段和停用模块也需要明确降级策略，不能只验证新建页面。
+
+### 4. 分组、页面类型与当前模块基线
+
+注册分组包括 `img`、`assist`、`business`、`function`、`canvas`、`canvasTemplate`。当前没有实际注册的 `canvasTemplate` 一级模块。
+
+页面类型包括：
+
+- `home`：商城首页。
+- `personal`：个人中心。
+- `micro`：自定义页面或微页面。
+- `static`：代码协议保留，但当前业务入口尚未完整开放。
+
+当前源码共注册 35 个一级模块，其中 32 个在选择面板启用：
+
+- 图片 8 个：单张图片、多张图片、自定义热区、轮播图、横向滚动、悬浮图标、宫格、图片列表。
+- 辅助 11 个：标题文本、公告、容器、分类切换、辅助分割、富文本、搜索框、Excel 表格、背景音乐、视频、文章资讯。
+- 画布 1 个：基础画布。
+- 功能 3 个：弹窗、自动执行、授权弹窗；后两者 `canUse: false`。
+- 业务 12 个：商品、会员卡片、首页用户信息、我的订单、个人中心用户信息、用户权益、用户积分、平台服务、限时秒杀、店铺、商户服务、拼团活动；会员卡片 `canUse: false`。
+
+因此“目录存在”“已自动注册”“当前页面可选择”是三个不同状态。判断可用性必须同时检查四项导出、`meta.canUse` 和 `meta.acceptType`。
+
+### 5. 编辑校验、嵌套与事件扩展边界
+
+每个 `Edit.vue` 应通过 `defineExpose({ validate })` 暴露校验。保存时由校验容器隐藏渲染各模块编辑器并逐个执行校验；失败后选中并滚动到对应模块。仅完成表单界面而未接入 `validate`，会让无效配置进入页面 JSON。
+
+当前树形能力是特例驱动，不是任意递归 schema：容器 `103` 与分类切换 `104` 在初始化、保存、校验、父模块定位和删除等流程中有专门处理。新增另一种嵌套容器时，不能只设置 `nestable`，必须逐条扩展整条树形生命周期。
+
+事件由 `VEvent`、`VEnvEvent` 等编辑器控件统一配置，并按页面类型、嵌套状态及 `WX`、`WX_MINI`、`APPLET` 等运行环境过滤。新增跳转目标或营销活动选择器时，需要同步核对事件编辑、序列化数据、环境过滤和 C 端执行器。
+
+基础画布内部还有自由画布插件体系，在 750px 设计宽度下支持拖拽、缩放、图层、复制、键盘微调和热区。它属于一级 `Canvas` 模块内部的二级协议，不能直接套用一级模块的自动注册结论。
+
+### 6. 扩展检查清单
+
+新增或修改 VisualComponent 物料时，至少检查：
+
+1. 模块目录是否完整导出 `Select`、`Preview`、`Edit`、`config`。
+2. 模块 ID 是否唯一、稳定，并与 C 端实现一致。
+3. `meta.type`、`sort`、`multiple`、`nestable`、`canUse`、`acceptType` 是否符合业务场景。
+4. 默认 `data`、历史 JSON 与 C 端运行时是否向后兼容。
+5. `Edit.vue` 是否暴露并覆盖必填、异步和边界校验，失败后能正确定位。
+6. 预览、选择缩略图、编辑态、保存回显、复制、排序、删除是否一致。
+7. 若涉及嵌套，是否覆盖初始化、序列化、校验、父级定位、移动和删除。
+8. 若涉及事件，是否覆盖不同页面类型、端环境和运行时执行器。
+9. 是否验证 loading、空数据、成功、错误、禁用、权限或资源不可用状态。
+10. README 和 C 端同名模块是否同步更新，且以源码验证结果为准。
+
+## Lessons
+
+- VisualComponent 的扩展单位不是一个 Vue 文件，而是一套跨编辑器、JSON 持久化和 C 端运行时的模块协议。
+- 自动发现减少了总注册表维护，但不会替代 ID、页面类型、可用性、校验、嵌套与兼容性检查。
+- `modules` 与 `components` 的边界必须明确：前者是装修物料，后者是编辑器基础控件。
+- README 只能作为导航，组件清单和可用状态必须从模块配置及选择面板过滤逻辑确认。
+- 为扩大团队知识复用，应在标题和正文中覆盖“可视化搭建、低代码、页面装修、物料、schema、运行时渲染”等同义检索入口，而不是只依赖项目专有名词 `VisualComponent`。
