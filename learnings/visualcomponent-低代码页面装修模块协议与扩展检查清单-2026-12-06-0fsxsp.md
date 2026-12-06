@@ -5,7 +5,7 @@ date: 2026-12-06
 tags: [workflow, pattern, best-practice, config]
 related:
   SUPERSEDES: [learnings/visualcomponent-可视化搭建器的模块协议与扩展边界-2026-11-24-0jap66.md]
-session: { platform: codex, sessionId: 01a249dd-92d0-7fa3-b97b-19710883be8e }
+session: { platform: codex, sessionId: 01a24617-014c-7503-981a-18ffb7a381f3 }
 ---
 
 ## Context
@@ -130,3 +130,13 @@ modules/ModuleName/
 - `modules` 与 `components` 的边界必须明确：前者是装修物料，后者是编辑器基础控件。
 - README 只能作为导航，组件清单和可用状态必须从模块配置及选择面板过滤逻辑确认。
 - 为扩大团队知识复用，应在标题和正文中覆盖“可视化搭建、低代码、页面装修、物料、schema、运行时渲染”等同义检索入口，而不是只依赖项目专有名词 `VisualComponent`。
+
+## 本项目差异点（在通用模块协议之上）
+
+- **运行端与构建约定**：这是 Vue 3 + Vite 的 JavaScript 管理后台，组件目录通过 `unplugin-vue-components` 自动引入；新增模块应沿用 `<script setup>`、现有 Element Plus 封装和 `src/VisualComponent` 的局部 SCSS 约定，不把通用协议误解成 TypeScript 或独立组件包规范。
+- **编辑器状态组织**：本项目的三栏编辑器由 `VisualComponent/index.vue` 统一持有 `visualConfig`、`pageConfig`，通过 `provide/inject` 给 `VisualSelect`、`VisualPreview`、`VisualConfig` 及深层控件使用；业务页面只负责接口读写 JSON、页面类型和发布流程。
+- **功能模块的渲染差异**：`meta.type === 'function'` 的模块会从普通手机预览列表中分离，并由 `VFunctionalArea` 管理；新增弹窗、自动执行等非页面流模块时，不能只实现普通 `Preview.vue`。
+- **嵌套扩展仍是核心边界**：`Container(103)` 与 `Tabs(104)` 之外没有通用递归容器协议；新增嵌套模块必须同步检查初始化、序列化、校验展平、父级定位、移动和删除，不能仅依赖 `meta.nestable`。
+- **Canvas 是二级协议**：`Canvas(201)` 内部另有 `CustomCanvas/widgets` 自动注册体系，当前 7 个控件为文本、图片、业务数据、线条、按钮、商品、商户服务；这些控件的 `widget id`（如 `W001`）不等同于一级模块 ID，扩展时应分别维护 `widgetList/widgetMap` 与一级 `modulesMap`。
+- **页面入口差异**：首页、个人中心、微页面通过 `siteConfig` API 保存和恢复 JSON，并支持历史版本/预发布信息；营销活动大厅存在旧接入方式，复用编辑器时应以站点配置页面的 `type`、`v-model`、`init/save/validate` 调用链为基线。
+- **事实核对优先级**：仓库 README 对模块数量和命名存在滞后（例如 `ArticleInfo`、`ImageSingle`），实际可用性必须以 `modules/*/index.js`、`VisualSelect` 过滤和当前业务调用方为准。
