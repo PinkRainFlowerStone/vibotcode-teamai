@@ -1,0 +1,30 @@
+version: 2
+votes:
+  visualcomponent-低代码页面装修模块协议与扩展检查清单-2026-12-06-0fsxsp:
+    recalled_count: 1
+    upvoted_count: 0
+    last_recalled_at: 2026-12-06T05:50:49.200Z
+    recalled_session_count: 1
+  visualcomponent-可视化搭建器的模块协议与扩展边界-2026-11-24-0jap66:
+    recalled_count: 1
+    upvoted_count: 0
+    last_recalled_at: 2026-12-06T05:50:49.200Z
+    recalled_session_count: 1
+  frontend/frontend-mcp:
+    recalled_count: 1
+    upvoted_count: 0
+    last_recalled_at: 2026-12-06T05:50:49.200Z
+    recalled_session_count: 1
+  vibotcode/teamai-v031-acceptance:
+    recalled_count: 1
+    upvoted_count: 0
+    last_recalled_at: 2026-12-06T05:50:49.200Z
+    recalled_session_count: 1
+  frontend-pc/frontend-pc-profile:
+    recalled_count: 1
+    upvoted_count: 0
+    last_recalled_at: 2026-12-06T05:50:49.200Z
+    recalled_session_count: 1
+deltas: {}
+deliveredSyncIds:
+  - f46eaf0b-e1cc-45af-8004-4f0b3d6365cc
