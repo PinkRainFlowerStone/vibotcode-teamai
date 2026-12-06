@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "v1alpha1",
+  "run": "r3c5c3275aca53124",
+  "workflow": "teamai-share-learnings",
+  "sourceHash": "9d4cd10f7e7c374fcfcf102e79a59d9d86eb7bdfd208e417d2286ff5de614e5e",
+  "phase": "start",
+  "runMode": "attended",
+  "origin": {
+    "source": "default",
+    "teamaiVersion": "0.31.0"
+  },
+  "status": "running",
+  "startedAt": "2026-12-06T05:44:39.025Z",
+  "username": "empathy",
+  "publishedAt": "2026-12-06T05:44:39.122Z"
+}
