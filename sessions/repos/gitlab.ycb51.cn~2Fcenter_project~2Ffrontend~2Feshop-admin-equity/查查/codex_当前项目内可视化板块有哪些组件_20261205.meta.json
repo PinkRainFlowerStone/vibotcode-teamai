@@ -1,0 +1,33 @@
+{
+  "origin": {
+    "platform": "codex",
+    "title": "当前项目内可视化板块有哪些组件",
+    "author": "查查",
+    "cwd": ".",
+    "repoIdentity": "gitlab.ycb51.cn/center_project/frontend/eshop-admin-equity",
+    "createdAt": "2026-12-05T12:04:03.487Z",
+    "sessionId": "01a24617-014c-7503-981a-18ffb7a381f3"
+  },
+  "migration": {
+    "migratedAt": null,
+    "sourcePlatform": null,
+    "targetPlatform": null,
+    "fidelityScore": 1,
+    "degradations": []
+  },
+  "sync": {
+    "version": 1,
+    "pushedAt": "2026-12-06T06:07:06.452Z"
+  },
+  "status": "active",
+  "commits": {
+    "start": {
+      "commit": "5323432605b3c7b9e89ce79830334f42faa32532",
+      "dirty": false
+    },
+    "end": {
+      "commit": "5323432605b3c7b9e89ce79830334f42faa32532",
+      "dirty": false
+    }
+  }
+}
