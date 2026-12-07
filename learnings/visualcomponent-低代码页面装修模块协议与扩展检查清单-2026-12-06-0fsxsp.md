@@ -3,8 +3,6 @@ title: "VisualComponent 低代码页面装修模块协议与扩展检查清单"
 author: 查查
 date: 2026-12-06
 tags: [workflow, pattern, best-practice, config]
-related:
-  SUPERSEDES: [learnings/visualcomponent-可视化搭建器的模块协议与扩展边界-2026-11-24-0jap66.md]
 session: { platform: codex, sessionId: 01a24617-014c-7503-981a-18ffb7a381f3 }
 ---
 
