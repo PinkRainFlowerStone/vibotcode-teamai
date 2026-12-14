@@ -1,36 +1,43 @@
 # Team Knowledge Recall (teamai)
 
-> **Self-exemption:** If you are the `teamai-recall` subagent, do not invoke recall again. Perform the assigned knowledge search directly.
+> **Self-exemption (must read first):** If you ARE the `teamai-recall` subagent, this rule does NOT apply to you. Do not invoke `teamai-recall` or any recall again; perform the assigned knowledge search directly.
+>
+> **自豁免（务必先读）：** 如果你自己就是 `teamai-recall` subagent，本规则对你不适用。不要再次调用 `teamai-recall` 或其他 recall，直接完成本次知识检索，避免递归。
 
-## Search team knowledge before relevant work
+## Mandatory project knowledge recall
 
-Before starting code changes, debugging, or a design decision, you **SHOULD** invoke the `teamai-recall` subagent with a concise natural-language task description.
+Before answering a project knowledge, architecture, inventory, or explanation question, you **MUST** search the team knowledge base first. This includes questions about:
 
-Before answering a project knowledge question, you **SHOULD also** invoke `teamai-recall`. This includes questions such as:
+- which modules, pages, components, services, Workflows, or integrations exist, including low-code and visualization capabilities;
+- what a module or component is, its responsibility or purpose, its entry point, and how it works;
+- its callers, callees, call chain, data flow, runtime flow, or orchestration;
+- how to extend it, and its protocol, contract, ownership, or boundary;
+- historical implementation experience, incidents, tradeoffs, and repository-specific conventions.
 
-- what modules, pages, components, services, workflows, or integrations exist;
-- what a module is responsible for, where its entry is, and how it works;
-- who calls it, what it calls, and which data or runtime path it participates in;
-- how it is extended, which protocol or contract it follows, and where its boundaries are;
-- what historical implementation experience, incidents, tradeoffs, or repository-specific conventions already exist.
+项目知识问答必须先召回，至少覆盖：模块、页面、组件、服务、Workflow、集成的盘点；职责、用途、入口和运行方式；调用链、数据流和编排；扩展、协议、契约和边界；历史经验与既有取舍。
 
-Read-only architecture and component questions are not exempt merely because no code change is requested. Search first, then read the returned source files when more evidence is needed.
+Do not skip this mandatory recall merely because the question is read-only, asks for an inventory such as “what exists”, or local source files may contain part of the answer. For project knowledge questions, the only skips are:
 
-## Skip conditions
+1. The user explicitly forbids TeamAI recall.
+2. TeamAI recall is unavailable after a real attempt; disclose the failure before using other evidence.
+3. The question is clearly unrelated to this team's projects and shared knowledge.
 
-Recall may be skipped when one of these conditions is clearly true:
+When the host supports the `teamai-recall` subagent, invoke it first and alone with a concise natural-language description. Otherwise run a direct bilingual search:
 
-1. The user already supplied the complete relevant context or named the exact file that contains the answer.
-2. The answer is directly and completely available in the current local files, with no need for team history, architecture knowledge, or prior implementation experience.
-3. The task is a trivial local edit that needs no additional context.
-4. The request is unrelated to this team's systems and shared knowledge.
+```bash
+teamai recall "<3-6 high-signal Chinese and English project terms>"
+```
 
-When uncertain whether a project question has prior knowledge, prefer recall. Do not launch an overlapping explorer for TeamAI learnings, shared docs, rules, skills, or codebase knowledge after recall has already returned those sources.
+## Ordinary code and design tasks
 
-## Recall result handling
+Before code changes, debugging, or design decisions, you **SHOULD** recall team knowledge unless the user already supplied complete context, the task is a trivial local edit, or the work is outside team knowledge coverage. These ordinary-task skips do not apply to the mandatory project knowledge questions above.
 
-Use bilingual high-signal terms when Chinese and English terminology differ. Keep identifiers, product names, paths, APIs, versions, and error codes unchanged.
+## Sequencing and result handling
 
-If the output contains `Nothing was searched:`, this project's TeamAI config could not be read. Show that line to the user instead of concluding that the team has no knowledge, and do not move files or run `teamai init` without consent.
+When using the subagent, invoke `teamai-recall` **first and alone**. After it returns, read the source files needed for evidence. Do not launch an overlapping explorer over TeamAI learnings, shared docs, rules, skills, `.teamai/`, `learnings/`, or `docs/team-codebase/`.
+
+Use bilingual high-signal terminology when Chinese and English differ. Keep identifiers, product names, paths, APIs, versions, and error codes unchanged.
+
+If the output contains `Nothing was searched:`, the workspace TeamAI config could not be read. Show that line instead of concluding there is no team knowledge, and do not move files or run `teamai init` without consent.
 
 If the output contains `Recall skips the older index`, that scope was not searched. Relay the warning instead of concluding that no knowledge exists there.

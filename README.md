@@ -95,7 +95,7 @@ gh auth status
 - `manifest/roles.yaml` 和 `manifest/projects.yaml` 顶层 `version: 1` 是当前 manifest schema，必须保留。
 - `agentsmd/` 是 TeamAI 支持的共享指令目录，状态中归类为 `claudemd`，通过会话 Hook 注入工具上下文，不作为普通 Rule 或 Doc 文件复制。
 - `teamai.cmd projects list` 在 0.31.0 没有 `--json` 参数；验收项目清单时使用普通输出和 `npm run validate:teamai`。
-- 团队 recall 覆盖使用 0.31.0 正式支持的 `rules/teamai-recall/RULE.md` 目录资源。该目录不属于 Role/Project namespace；未覆盖的 block 文件继续继承 CLI 内置版本。
+- 团队 recall 覆盖使用 0.31.0 正式支持的完整 `rules/teamai-recall/` 目录资源，必须同时包含 `RULE.md`、`block.md` 和 `block-direct.md`。该目录不属于 Role/Project namespace：支持 recall subagent 的 Host 由 `block.md` 强制先调用 `teamai-recall`，不支持该 subagent 的 Host 由 `block-direct.md` 直接执行 `teamai recall`。
 
 ### CLI 版本升级流程
 
@@ -269,7 +269,7 @@ teamai.cmd status
 
 `init -> roles set -> projects set -> pull -> doctor --json -> hooks list -> status -> status --all -> recall --check`
 
-只有 doctor 确认 workspace scope、当前 partition 在 `status --all` 中为 `active`、recall 冒烟检查返回 `RELEVANT` 或 `NOT_RELEVANT` 后，入口才显示完成。最后会再次显示有效 Role、Project、Provider、Agent、workspace root、partition 和 recall 结果。没有 user scope 时入口自动使用 `--no-inherit-user-scope`，这不是错误，也不需要再执行一次 user-scope init。Codex 用户还必须信任项目与 TeamAI Hooks，关闭旧会话并从该业务仓库根目录新建会话，Dashboard 和自动召回才会按正确工作区生效。
+只有 doctor 确认 workspace scope、当前 partition 在 `status --all` 中为 `active`、recall 冒烟检查返回 `RELEVANT` 或 `NOT_RELEVANT` 后，入口才显示完成。最后会再次显示有效 Role、Project、Provider、Agent、workspace root、partition 和 recall 结果。`recall --check` 只验证检索管道和 workspace 可读性，不验证 Agent 是否会自动触发 Recall。没有 user scope 时入口自动使用 `--no-inherit-user-scope`，这不是错误，也不需要再执行一次 user-scope init。Codex 用户还必须信任项目与 TeamAI Hooks，关闭旧会话并从该业务仓库根目录新建会话，Dashboard 和自动召回才会按正确工作区生效。
 
 ## 4. Codex 必做配置
 
@@ -287,10 +287,12 @@ TeamAI 的文件已投递，不代表 Rules 已经在 Codex 会话中生效。Ru
 ```powershell
 teamai.cmd status --all
 teamai.cmd doctor --json
-teamai.cmd recall --check "项目内可视化组件有哪些 VisualComponent visualization components"
+teamai.cmd recall --check "模块 组件 职责 调用链 architecture component responsibility call chain"
 ```
 
-当前业务仓库对应 partition 必须显示 `[active]`；doctor JSON 的 `scope` 应为 `project`（这是 CLI 对 workspace scope 的内部名称），且 `memberSettings` 中 `recallEnabled.effective` 为 `true`。上述示例在 `eshop-admin-equity` 的 `frontend + frontend-pc` 场景应返回 `RELEVANT`，并命中《VisualComponent 可视化搭建器的模块协议与扩展边界》。
+当前业务仓库对应 partition 必须显示 `[active]`；doctor JSON 的 `scope` 应为 `project`（这是 CLI 对 workspace scope 的内部名称），且 `memberSettings` 中 `recallEnabled.effective` 为 `true`。`recall --check` 返回 `RELEVANT` 或 `NOT_RELEVANT` 都只说明检索管道可用，不要求某条 Learning 排名第一，也不能代替 Agent 自动触发验收。
+
+自动触发必须按新用户冷启动路径验证：在没有可复用旧会话、旧索引结果或本机历史缓存作为证据的环境中完成 workspace 配置和项目/Hooks 信任，关闭旧会话，再从业务仓库根目录新建会话。向 Agent 发起自然语言项目知识问题，例如询问模块盘点、组件职责、调用链、编排扩展、协议边界或历史经验，并确认 Host 实际运行了 `teamai-recall` subagent 或直接 `teamai recall`，而不是仅凭最终答案包含本地源码信息判定成功。
 
 ## 5. 日常使用规则
 
@@ -311,27 +313,52 @@ teamai.cmd doctor
 
 ### 团队知识召回与贡献
 
-除代码修改、调试和设计决策外，项目知识问答也应先自动召回团队知识，包括“有哪些模块/页面/组件/服务”“入口在哪里”“如何工作”“谁调用”“如何扩展”“协议和边界是什么”以及历史实现经验。0.31.0 通过 `rules/teamai-recall/RULE.md` 把该触发范围投递给 Agent；完成项目与 Hooks 信任后必须新开会话，旧会话不会热加载新规则。
+项目知识、架构、盘点和解释类问题必须先召回团队知识，包括模块/页面/组件/服务清单、职责与入口、调用链与数据流、编排与扩展、协议与边界、历史经验。不能因为问题只读、询问“有哪些”，或本地源码可能包含部分答案而跳过。只有用户明确禁止 Recall、真实尝试后 Recall 不可用，或问题与团队项目明显无关时才跳过，并应披露不可用情况。普通代码修改、调试和设计决策仍按规则优先召回，但可使用其单独的轻量跳过条件。
+
+0.31.0 通过 `rules/teamai-recall/RULE.md`、`block.md` 和 `block-direct.md` 投递同一触发契约。支持 recall subagent 的 Host 必须先且单独调用 `teamai-recall`；其他 Host 直接运行双语高信号词的 `teamai recall`。完成项目与 Hooks 信任后必须新开会话，旧会话不会热加载新规则。
 
 手工验证召回：
 
 ```powershell
-teamai.cmd recall --check "项目内可视化组件有哪些 VisualComponent visualization components"
-teamai.cmd recall "项目内可视化组件有哪些 VisualComponent visualization components"
+teamai.cmd recall --check "模块 组件 职责 调用链 architecture component responsibility call chain"
+teamai.cmd recall "模块 组件 职责 调用链 architecture component responsibility call chain"
 teamai.cmd recall status
 ```
 
-`--check` 返回 `RELEVANT` 或 `NOT_RELEVANT` 表示检索管道可用；出现 `Nothing was searched:` 表示当前 workspace 配置不可读，不能解释为“团队没有知识”。`Recall skips the older index` 表示有索引未参与检索，也必须作为故障信息保留。
+`--check` 返回 `RELEVANT` 或 `NOT_RELEVANT` 表示检索管道可用，但不证明 Agent 自动调用了 Recall。自动触发验收必须从业务仓库根目录的新会话发起自然语言项目知识问答，并检查 Host 的实际 subagent/Recall 调用记录。不要使用本机旧缓存、旧会话答案或某条 Learning 的固定排名作为新用户验收证据。出现 `Nothing was searched:` 表示当前 workspace 配置不可读，不能解释为“团队没有知识”。`Recall skips the older index` 表示有索引未参与检索，也必须作为故障信息保留。
 
-贡献一份已经核实、可复用的 Learning：
+Learning 保存与发布遵循 `rules/common/learning-publication-governance.md` 和 `skills/common/teamai-learning-governance/SKILL.md`。手工分享、官方 `teamai-share-learnings` Workflow、friction reminder 降级路径及其他 Session 的经验提炼均适用。
+
+这套治理是团队对 Agent、Workflow 和发布维护流程的操作门禁，不是 `teamai-cli` 的技术权限控制。它不能阻止成员绕过 Agent，在终端直接执行官方 `teamai contribute`；直接操作 CLI 的成员仍须自行遵守确认、去重、范围写回、召回验证和远端发布验收要求。
+
+| 状态 | 判定与下一步 |
+| --- | --- |
+| 本地候选保存 | AI 先生成候选标题、候选适用范围和 Context/Solution/Lessons 内容；标题只是草案，尚未被用户批准，不得执行 contribute 或将文件交给 Workflow contribute 步骤。 |
+| 用户批准 | 展示候选摘要和路径，请用户明确确认规范名称、仓库/项目、平台/运行端、模块/组件、适用与不适用范围，以及是否合并、替代或关联已有 Learning。批准本身不表示已远程发布。 |
+| 远程 Learning 发布 | 确认、写回、去重与召回验证完成后，才可贡献最终候选；必须有远端发布证据，不能把候选生成、用户批准或 `Saved locally` 写成已采纳或已发布。 |
+
+发布前先召回并检查同主题 Learning，优先更新或合并为单一规范知识；确需保留多份时，在 frontmatter 用 `SUPERSEDES`、`REFERENCES` 或 `CONFLICTS_WITH` 表达关系。用户修改名称、范围、关系或正文后，先同步候选文件名、frontmatter 的 `title` 与关系字段、Context、正文适用/排除边界及召回用语；重大修改需重新展示确认。不得继续发布 AI 原稿。
+
+未获明确确认时只可本地保存。沉默、分析会话的授权和无人值守运行都不能代替用户批准。官方 Workflow 应在交互 `learning` 步骤或人工审批处完成确认，再进入 `contribute`；使用 `--hitl person`，不得用 `--auto-approve` 放行 Learning 发布。无人值守必须停在远程贡献之前并报告待确认项。
+
+发布验收包括代表性的 `recall --check` 和完整 `recall`：用实际用户术语与自然同义表达检查目标知识、适用边界及重复条目影响；不机械堆词、不承诺固定排名。候选验证证据不能代替用户确认；远程发布后还应在消费端复验。检索限制须披露并获用户接受。
+
+以下命令仅用于上述门禁全部完成、用户已批准的最终候选：
 
 ```powershell
 teamai.cmd contribute `
   --file "<learning-file.md>" `
-  --title "经验标题" `
+  --title "<用户确认的规范标题>" `
   --namespace "<当前允许的namespace>" `
   --scope workspace
 teamai.cmd doctor --json
+```
+
+macOS/Linux 使用以下单行命令，不复制 PowerShell 的反引号续行：
+
+```bash
+teamai contribute --file "<learning-file.md>" --title "<用户确认的规范标题>" --namespace "<当前允许的namespace>" --scope workspace
+teamai doctor --json
 ```
 
 `contribute` 报告 `Saved locally` 或“可重试队列”只表示内容已安全保留在当前 workspace，尚未完成团队发布，即使命令退出码为 0 也不能按成功处理。只有远端发布完成，且随后 `doctor --json` 中 `Contributed learnings are published` 为 `ok: true`，才算知识推送成功。若命令提示 CLI 或 workspace 未初始化，先在业务仓库根目录检查 `status --all` 和 `doctor --json`；不要用 user-scope init 修复 workspace。
@@ -680,7 +707,7 @@ TeamAI `0.31.0` 可以为声明 `invoke: allow` 或 `invoke: ask` 的 Workflow �
 6. 来源和适用边界已记录到 `docs/vibotcode/resource-provenance.md`。
 7. `teamai.cmd review --branch <分支> --json` 返回 `fail = 0`，且所有 warning 都已逐条确认。
 
-当前官方 `0.31.0` 仍会对每个使用 `invoke` 的 Workflow 报告一条向后兼容 warning，因为低于 `0.28.0` 的 CLI 会丢弃这类 Workflow。这是分支健康检查对旧消费端的兼容提醒，不代表 0.31.0 无法运行这些 Workflow。本仓库当前预期结果为 `0 fail / 6 warn / 0 info`；6 条 warning 必须全部只指向现有 6 个 Workflow 的 `invoke` 最低版本提醒。出现其他 warning 或任意 fail 时禁止发布。
+当前官方 `0.31.0` 对完整的 `rules/teamai-recall/` 覆盖报告 1 条结构说明 warning：目录由 `RULE.md` 定义为一个文件夹 Rule，`block.md` 和 `block-direct.md` 是该资源的配套文件，不再作为独立 Rule 读取；这与官方按 Host 能力选择指令块的投递机制一致。CLI 还会对每个使用 `invoke` 的 Workflow 报告一条向后兼容 warning，因为低于 `0.28.0` 的 CLI 会丢弃这类 Workflow。本仓库当前预期结果为 `0 fail / 7 warn / 0 info`：1 条必须是上述 recall 文件夹结构说明，另外 6 条必须只指向现有 6 个 Workflow 的 `invoke` 最低版本提醒。出现其他 warning 或任意 fail 时禁止发布。
 
 Pull Request 合并后，消费端执行：
 

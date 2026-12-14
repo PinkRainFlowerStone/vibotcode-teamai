@@ -5,6 +5,9 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
+import { validateRecallRuleSet } from './recall-rule-contract.mjs';
+import { validateLearningGovernance } from './learning-governance-contract.mjs';
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function fail(message) {
@@ -77,6 +80,15 @@ const declarations = [...roles, ...projects];
 const roleIds = new Set(roles.map((item) => item.id));
 const projectIds = new Set(projects.map((item) => item.id));
 
+for (const role of roles) {
+  if (!(role.resources.knowledge ?? []).includes('common')) {
+    fail(`Role '${role.id}' must receive common knowledge so Learning publication governance is always delivered.`);
+  }
+  if (!(role.resources.skills ?? []).includes('common')) {
+    fail(`Role '${role.id}' must receive common skills so Learning publication governance is always available.`);
+  }
+}
+
 const axes = {
   knowledge: ['rules', 'agentsmd'],
   skills: ['skills'],
@@ -137,17 +149,13 @@ if (profilesConfig.defaults?.teamaiVersion !== '0.31.0') {
   fail('workspace-profiles.json must lock teamaiVersion to 0.31.0.');
 }
 
-const recallRulePath = path.join(root, 'rules', 'teamai-recall', 'RULE.md');
-if (!fs.existsSync(recallRulePath)) {
-  fail('TeamAI 0.31.0 recall override must provide rules/teamai-recall/RULE.md.');
-} else {
-  const recallRule = fs.readFileSync(recallRulePath, 'utf8');
-  for (const required of ['Nothing was searched:', 'Recall skips the older index']) {
-    if (!recallRule.includes(required)) fail(`rules/teamai-recall/RULE.md must contain '${required}'.`);
-  }
-  if (recallRule.includes('${TEAMAI_RULE_DIR}') || recallRule.includes('{{')) {
-    fail('rules/teamai-recall/RULE.md must be delivered as plain text without template variables.');
-  }
+const recallRuleDirectory = path.join(root, 'rules', 'teamai-recall');
+for (const problem of validateRecallRuleSet(recallRuleDirectory)) {
+  fail(`rules/teamai-recall: ${problem}.`);
+}
+
+for (const problem of validateLearningGovernance(root)) {
+  fail(`learning governance: ${problem}.`);
 }
 
 if (process.exitCode) process.exit();

@@ -12,7 +12,7 @@ This note records the backend resource audit against the published TeamAI CLI `v
 ## 0.31.0 changes relevant to this repository
 
 - Windows workspace partition naming now prefers read-only directory-name case detection before a write probe. This prevents Codex read-only or workspace-write sandboxes from misclassifying a valid workspace as corrupt.
-- Team recall overrides are folder resources under `rules/teamai-recall/`. The repository overrides only `RULE.md`; TeamAI supplies the remaining default block files.
+- Team recall overrides are folder resources under `rules/teamai-recall/`. The repository provides the required `RULE.md`, `block.md`, and `block-direct.md`; Codex receives the subagent block while tools without a recall subagent receive the equivalent direct block.
 - The setup entry validates `doctor --json`, the active partition from `status --all`, and a recall smoke query before reporting completion.
 - User-scope inheritance is automatic and non-blocking. A backend workspace does not require a separate user-scope initialization.
 

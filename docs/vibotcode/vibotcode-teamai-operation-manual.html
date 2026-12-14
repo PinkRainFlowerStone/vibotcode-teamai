@@ -21,7 +21,7 @@
 <body>
   <header class="topbar">
     <div class="brand">VibotCode TeamAI 操作手册</div>
-    <div class="version">TeamAI CLI 0.31.0 · 2026-12-05</div>
+    <div class="version">TeamAI CLI 0.31.0 · 2026-12-14</div>
     <div class="search-wrap"><input id="manual-search" type="search" placeholder="搜索功能、命令、故障或验收项" aria-label="搜索手册"></div>
   </header>
   <div class="layout">
@@ -42,7 +42,7 @@
         <p class="eyebrow">团队 AI 资源、工作流与知识协作</p>
         <h1>VibotCode TeamAI 完整操作手册</h1>
         <p class="lede">面向团队成员、项目维护者和版本维护者的统一说明。覆盖 Windows 与 macOS 接入、场景选择、资源同步、工作流、按需 MCP、Dashboard、知识沉淀、发布流程和可执行验收清单。</p>
-        <div class="meta"><span class="tag ok">基线版本：0.31.0</span><span class="tag">更新日期：2026-12-05</span><span class="tag">当前团队配置</span><span class="tag">Windows / macOS</span><span class="tag">默认 Agent：Codex</span></div>
+        <div class="meta"><span class="tag ok">基线版本：0.31.0</span><span class="tag">更新日期：2026-12-14</span><span class="tag">当前团队配置</span><span class="tag">Windows / macOS</span><span class="tag">默认 Agent：Codex</span></div>
       </div>
       <div id="no-results" class="no-results">没有匹配章节。请尝试搜索 Role、Project、MCP、Dashboard、pull 或具体服务名。</div>
 
@@ -67,7 +67,7 @@
         <div class="platform-switch" data-switch="quick"><button class="active" data-platform="windows">Windows</button><button data-platform="macos">macOS</button></div>
         <div class="platform-block" data-group="quick" data-platform="windows"><div class="codebox"><div class="label">PowerShell · 交互选择场景</div><button class="copy">复制</button><pre><code>npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-setup</code></pre></div></div>
         <div class="platform-block" data-group="quick" data-platform="macos" hidden><div class="codebox"><div class="label">Terminal · 交互选择场景</div><button class="copy">复制</button><pre><code>npx --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-setup</code></pre></div></div>
-        <p class="expected">预期：入口依次执行 <code>init → roles set → projects set → pull → doctor --json → hooks list → status → status --all → recall --check</code>。只有 workspace scope、active partition 和 recall 管道均有效时，才显示完成。</p>
+        <p class="expected">预期：入口依次执行 <code>init → roles set → projects set → pull → doctor --json → hooks list → status → status --all → recall --check</code>。只有 workspace scope、active partition 和 recall 管道均有效时，才显示完成。<code>recall --check</code> 不验证 Agent 自动触发，自动触发需在新会话中另行验收。</p>
       </section>
 
       <section id="prerequisites" data-search="环境 准备 git node npm gh ssh longpaths windows macos provider">
@@ -296,19 +296,29 @@ teamai.cmd recall --depth route "入口在哪里"
 teamai.cmd recall --depth lookup "完整追踪某模块"
 teamai.cmd recall --check "只检查是否相关"
 teamai.cmd recall status</code></pre></div>
-        <p><code>route</code> 只找入口，<code>context</code> 是默认模块级深度，<code>lookup</code> 做完整图遍历。除代码修改、调试和设计任务外，模块、页面、组件、服务、入口、调用关系、扩展方式、协议、边界和历史实现经验等项目知识问答也应先召回，再读取命中的原始文件。</p>
-        <div class="codebox"><div class="label">VisualComponent 验收查询</div><button class="copy">复制</button><pre><code>teamai.cmd recall --check "项目内可视化组件有哪些 VisualComponent visualization components"
-teamai.cmd recall "项目内可视化组件有哪些 VisualComponent visualization components"</code></pre></div>
-        <p class="expected">在 <code>eshop-admin-equity</code> 的 <code>frontend + frontend-pc</code> 场景中，第一条应返回 <code>RELEVANT</code>，并命中《VisualComponent 可视化搭建器的模块协议与扩展边界》。<code>NOT_RELEVANT</code> 仍说明检索管道可用；<code>Nothing was searched:</code> 或 <code>Recall skips the older index</code> 必须按配置/索引故障处理。</p>
-        <h3>12.3 贡献 Learning</h3>
-        <div class="codebox"><div class="label">发布一份已审定经验</div><button class="copy">复制</button><pre><code>teamai.cmd contribute `
+        <p><code>route</code> 只找入口，<code>context</code> 是默认模块级深度，<code>lookup</code> 做完整图遍历。项目知识、架构、盘点和解释类问题必须先召回，包括模块/页面/组件/服务清单、职责与入口、调用链与数据流、编排与扩展、协议与边界、历史经验。不能因为问题只读、询问“有哪些”，或本地源码可能包含部分答案而跳过；只有用户明确禁止、真实尝试后 Recall 不可用，或问题与团队项目明显无关时跳过。</p>
+        <div class="callout"><strong>三文件触发契约</strong><code>rules/teamai-recall/</code> 必须同时包含 <code>RULE.md</code>、<code>block.md</code> 和 <code>block-direct.md</code>。支持 recall subagent 的 Host 先且单独调用 <code>teamai-recall</code>；不支持该 subagent 的 Host 直接执行双语高信号词的 <code>teamai recall</code>。</div>
+        <div class="codebox"><div class="label">泛化检索管道检查</div><button class="copy">复制</button><pre><code>teamai.cmd recall --check "模块 组件 职责 调用链 architecture component responsibility call chain"
+teamai.cmd recall "模块 组件 职责 调用链 architecture component responsibility call chain"</code></pre></div>
+        <p class="expected"><code>--check</code> 返回 <code>RELEVANT</code> 或 <code>NOT_RELEVANT</code> 都只说明检索管道可用，不验证 Agent 自动触发，也不要求任何单条 Learning 排名第一。<code>Nothing was searched:</code> 或 <code>Recall skips the older index</code> 必须按配置/索引故障处理。</p>
+        <h3>12.3 自动触发冷启动验收</h3>
+        <ol><li>按新用户路径完成 CLI、workspace、Role/Project、pull、项目与 Hooks 信任，不使用本机已有旧缓存、旧会话答案或历史检索排名作为证据。</li><li>关闭接入前的会话，从目标业务仓库根目录新建 Agent 会话。</li><li>发起自然语言项目知识问答，例如模块盘点、组件职责、调用链、编排扩展、协议边界或历史经验。</li><li>确认 Host 实际运行了 <code>teamai-recall</code> subagent 或直接 <code>teamai recall</code>；仅答案看起来正确、或能从本地源码回答，不算自动触发成功。</li></ol>
+        <h3>12.4 贡献 Learning</h3>
+        <p>正式流程以 <code>rules/common/learning-publication-governance.md</code> 和 <code>skills/common/teamai-learning-governance/SKILL.md</code> 为准，覆盖手工分享、官方 <code>teamai-share-learnings</code> Workflow、friction reminder 降级及其他 Session 的经验提炼。</p>
+        <div class="callout warn"><strong>能力边界</strong>该治理约束的是 Agent、Workflow 和团队发布维护流程，属于团队操作门禁，不是 <code>teamai-cli</code> 的技术权限控制。它无法阻止成员绕过 Agent，在终端直接执行官方 <code>teamai contribute</code>；直接操作 CLI 时仍须人工遵守确认、去重、范围写回、召回验证和远端发布验收要求。</div>
+        <table><thead><tr><th>状态</th><th>判定与下一步</th></tr></thead><tbody><tr><td>本地候选保存</td><td>AI 先生成候选标题、候选适用范围及 Context/Solution/Lessons 内容；标题只是草案，不得 contribute 或交给 Workflow contribute 步骤。</td></tr><tr><td>用户批准</td><td>展示摘要与候选路径，用户明确确认规范名称、仓库/项目、平台/运行端、模块/组件、适用与不适用范围，以及合并、替代或关联决定；此时尚未远程发布。</td></tr><tr><td>远程 Learning 发布</td><td>确认、写回、去重和召回验证完成后才可发布最终候选；需远端证据。候选生成、用户批准或 Saved locally 都不能写成已采纳或已发布。</td></tr></tbody></table>
+        <ol><li>先召回并检查同主题 Learning，优先更新或合并为单一规范知识；多份必须保留时，在 frontmatter 使用 <code>SUPERSEDES</code>、<code>REFERENCES</code> 或 <code>CONFLICTS_WITH</code> 记录关系。</li><li>用户修改名称、范围、关系或内容后，先写回候选文件名、frontmatter 的 <code>title</code> 与关系字段、Context、正文适用/排除边界和召回用语；重大修改重新展示确认，不得发布旧稿。</li><li>执行代表性 <code>recall --check</code> 和完整 <code>recall</code>，检查目标知识、重复条目影响及范围；自然覆盖用户术语，不机械堆词、不承诺固定排名。发布后在消费端复验，检索限制应披露并获用户接受。</li><li>未确认只可本地保存。沉默、会话分析授权和无人值守都不能代替用户确认；无人值守停在远程发布前并报告待确认项。</li></ol>
+        <div class="callout warn"><strong>Workflow 人工门禁</strong>在官方 Workflow 的交互 <code>learning</code> 步骤或人工审批处完成确认，再进入 <code>contribute</code>；使用 <code>--hitl person</code>，不得用 <code>--auto-approve</code> 放行 Learning 发布。召回验证不能代替用户批准。</div>
+        <div class="codebox"><div class="label">仅发布用户批准且门禁完成的最终候选 · Windows PowerShell</div><button class="copy">复制</button><pre><code>teamai.cmd contribute `
   --file "&lt;learning-file.md&gt;" `
-  --title "经验标题" `
+  --title "&lt;用户确认的规范标题&gt;" `
   --namespace "&lt;active-namespace&gt;" `
   --scope workspace
 teamai.cmd doctor --json</code></pre></div>
         <p>namespace 必须是当前激活并允许的 learnings namespace。<code>Saved locally</code> 或“可重试队列”只表示内容已保留在当前 workspace，尚未完成团队发布，即使命令退出码为 0 也不能按成功处理。只有远端发布完成，且随后 doctor 的 <code>Contributed learnings are published</code> 为 <code>ok: true</code>，才算知识推送成功。若提示 CLI 或 workspace 未初始化，先在业务仓库根目录检查 <code>status --all</code> 和 <code>doctor --json</code>，不要用 user-scope init 修复 workspace。多人采用且高置信度的 Learning 可通过 <code>teamai recall promote</code> 候选流程提升为 Skill、Rule 或 Doc。</p>
-        <h3>12.4 Session 记录与团队同步</h3>
+        <div class="codebox"><div class="label">同一最终候选 · macOS/Linux · 单行命令</div><button class="copy">复制</button><pre><code>teamai contribute --file "&lt;learning-file.md&gt;" --title "&lt;用户确认的规范标题&gt;" --namespace "&lt;active-namespace&gt;" --scope workspace
+teamai doctor --json</code></pre></div>
+        <h3>12.5 Session 记录与团队同步</h3>
         <div class="codebox"><div class="label">会话常用命令</div><button class="copy">复制</button><pre><code>teamai.cmd session platforms
 teamai.cmd session save
 teamai.cmd session list
@@ -318,8 +328,8 @@ teamai.cmd session search "关键词"
 teamai.cmd session push
 teamai.cmd session pull</code></pre></div>
         <div class="callout"><strong>当前发布策略</strong>交互会话发布策略为询问成员后执行，非交互环境默认不自动发布。Session 内容会经过隐私清理，但发布前仍应检查凭据、个人信息、内部地址和无关上下文。</div>
-        <h3>12.5 推荐时机</h3>
-        <table><thead><tr><th>动作</th><th>推荐时机</th><th>不应触发的情况</th></tr></thead><tbody><tr><td><code>pull</code></td><td>开工前、版本发布后、切换场景后</td><td>每条提示词都重复执行</td></tr><tr><td>Recall</td><td>复杂改动、调试、设计决策，以及项目模块/组件/服务/架构问答前</td><td>用户已提供完整上下文，或本地文件已直接完整回答且不需要团队历史</td></tr><tr><td>Learning</td><td>结论稳定、可复用、有证据</td><td>一次性猜测或未验证假设</td></tr><tr><td>Session publish</td><td>成员确认会话值得共享或评分</td><td>包含敏感内容、未完成或纯噪声会话</td></tr><tr><td>远程 push / PR</td><td>资源检查与隔离 pull 验证完成后</td><td>仅因本地能读取就直接发布</td></tr></tbody></table>
+        <h3>12.6 推荐时机</h3>
+        <table><thead><tr><th>动作</th><th>推荐时机</th><th>不应触发的情况</th></tr></thead><tbody><tr><td><code>pull</code></td><td>开工前、版本发布后、切换场景后</td><td>每条提示词都重复执行</td></tr><tr><td>Recall</td><td>所有项目知识/架构/盘点问题；复杂改动、调试和设计决策前</td><td>用户明确禁止、真实尝试后不可用，或问题明显与团队项目无关</td></tr><tr><td>Learning</td><td>结论稳定、可复用、有证据</td><td>一次性猜测或未验证假设</td></tr><tr><td>Session publish</td><td>成员确认会话值得共享或评分</td><td>包含敏感内容、未完成或纯噪声会话</td></tr><tr><td>远程 push / PR</td><td>资源检查与隔离 pull 验证完成后</td><td>仅因本地能读取就直接发布</td></tr></tbody></table>
       </section>
 
       <section id="publishing" data-search="资源 创建 发布 push skill rule agent workflow docs learning branch review pull request namespace">
@@ -352,7 +362,7 @@ teamai.cmd push --skill "$HOME\.codex\skills\&lt;skill-name&gt;" --shared</code>
 teamai.cmd pull --force
 teamai.cmd doctor
 teamai.cmd list skills --source repo</code></pre></div>
-        <div class="callout warn"><strong>当前预期分支健康</strong>官方 0.31.0 仍对使用 <code>invoke</code> 的 Workflow 报低于 0.28.0 的旧消费端兼容 warning。本仓库正常预期为 <code>0 fail / 6 warn / 0 info</code>，6 条必须全部是现有 6 个 Workflow 的 invoke 提醒；出现其他 warning 或任意 fail 时禁止发布。</div>
+        <div class="callout warn"><strong>当前预期分支健康</strong>官方 0.31.0 会对完整的 <code>rules/teamai-recall/</code> 覆盖报告 1 条文件夹结构说明：<code>RULE.md</code> 定义一个文件夹 Rule，两个 block 是按 Host 投递的配套文件，不作为独立 Rule 读取。CLI 另对使用 <code>invoke</code> 的 6 个 Workflow 报低于 0.28.0 的旧消费端兼容 warning。本仓库正常预期为 <code>0 fail / 7 warn / 0 info</code>；除上述 1 条结构说明和 6 条 invoke 提醒外，其他 warning 或任意 fail 都禁止发布。</div>
         <h3>13.4 CLI 统一升级流程</h3>
         <ol><li>在维护分支更新 <code>workspace-profiles.json</code> 的 <code>defaults.teamaiVersion</code>，并同步 README、兼容性文档和本手册。</li><li>管理员安装候选精确版本，运行 <code>npm run check</code> 与分支健康检查。</li><li>在隔离 HOME 和临时业务仓库中至少验证一个前端、一个小程序、一个后端和一个审查 Profile 的 <code>init → pull → doctor</code>。</li><li>合并后通知成员安装同一精确版本，再执行 <code>pull --force</code>、<code>doctor</code> 并新建会话。</li><li>确认 Dashboard、Hooks、Workflow 和按需 MCP 无回归后，更新团队基线。</li></ol>
         <div class="callout danger"><strong>禁止成员单独先升级</strong>CLI 与仓库 schema、Workflow invoke、Session 策略和接入脚本需要同版本验证；个人提前升级会造成团队行为不一致。</div>
@@ -387,7 +397,7 @@ teamai.cmd list skills --source repo</code></pre></div>
         <details open><summary>GitHub authentication unavailable</summary><div><p>Provider 为 <code>github</code> 时需要 <code>gh</code> 安装且已认证。执行 <code>gh auth status</code>；不需要 GitHub API/PR 能力时，重新用 <code>--provider git</code> 接入。SSH 仓库仍由现有 Git 凭据访问。</p></div></details>
         <details><summary>知识推送或归档提示 CLI / workspace 未初始化</summary><div><p>不需要再做一次全局初始化。进入业务 Git 仓库根目录，确认 CLI 为 0.31.0，然后执行 <code>teamai.cmd status --all</code> 和 <code>teamai.cmd doctor --json</code>。当前 partition 必须是 <code>[active]</code>，doctor 的内部 scope 必须是 <code>project</code>。若仍异常，重新运行统一 setup 入口；不要依赖固定的 <code>~/.teamai/team-repo</code> 路径。</p></div></details>
         <details><summary>新设备没有 user scope</summary><div><p>这是正常状态。统一入口会自动改用 <code>--no-inherit-user-scope</code> 并继续 workspace 初始化。只有已经存在有效 user scope 时才继承；不要为了 workspace 接入额外执行 user-scope init。</p></div></details>
-        <details><summary>项目知识没有自动召回</summary><div><p>先确认项目与 Hooks 已信任，关闭旧会话并从业务仓库根目录新建会话。再运行 <code>recall --check</code> 验证查询。旧会话不会热加载 0.31.0 的 <code>rules/teamai-recall/RULE.md</code> 覆盖。</p></div></details>
+        <details><summary>项目知识没有自动召回</summary><div><p>先确认完整的 <code>rules/teamai-recall/</code> 三文件已投递，并完成项目与 Hooks 信任。<code>recall --check</code> 只能检查检索管道，不能证明自动触发。关闭旧会话，从业务仓库根目录新建会话并发起自然语言项目知识问答，检查 Host 是否实际调用 <code>teamai-recall</code> 或直接运行 <code>teamai recall</code>。不要用旧会话、旧缓存或本地源码答案替代冷启动证据。</p></div></details>
         <details><summary>执行 init 后没有生成业务仓库内的 ./teamai 目录</summary><div><p>这是 workspace scope 的正常行为。配置与团队 checkout 位于 <code>~/.teamai/projects</code> 的隔离分区，Skills/Rules 投递到 Agent 对应目录。不要依赖内部 hash 路径；使用 <code>teamai status</code>、<code>doctor</code> 和 <code>list</code> 检查。</p></div></details>
         <details><summary>没有看到预期的 Skill、Agent 或 Workflow</summary><div><div class="codebox"><button class="copy">复制</button><pre><code>teamai.cmd roles list
 teamai.cmd projects list
@@ -421,7 +431,7 @@ teamai.cmd pull --force</code></pre></div><p>若失败发生在首次 clone，�
           <li><label><input type="checkbox"><span><strong>非法 Role/Project 被拒绝</strong><br><span class="expected">入口在执行 TeamAI 前停止，不产生错误资源投递。</span></span></label></li>
           <li><label><input type="checkbox"><span><strong>github 与 git Provider 均符合预期</strong><br><span class="expected">github 检查 gh；git 只依赖现有 Git/SSH，不宣称可创建 PR。</span></span></label></li>
           <li><label><input type="checkbox"><span><strong>无 user scope 可正常接入</strong><br><span class="expected">入口使用 workspace-only 模式，不要求额外全局初始化。</span></span></label></li>
-          <li><label><input type="checkbox"><span><strong>Partition 与 Recall 门禁有效</strong><br><span class="expected">当前 partition 为 active；doctor 为 project scope 且 recallEnabled；recall --check 返回标准结果。</span></span></label></li>
+          <li><label><input type="checkbox"><span><strong>Partition 与 Recall 管道门禁有效</strong><br><span class="expected">当前 partition 为 active；doctor 为 project scope 且 recallEnabled；recall --check 返回标准结果。该项不代表自动触发通过。</span></span></label></li>
         </ul>
         <h3>C. 资源与会话</h3>
         <ul class="checklist">
@@ -429,7 +439,7 @@ teamai.cmd pull --force</code></pre></div><p>若失败发生在首次 clone，�
           <li><label><input type="checkbox"><span><strong>pull 投递完整</strong><br><span class="expected">目标 Skills、Rules、Agent、Workflow 可由 list 命令发现。</span></span></label></li>
           <li><label><input type="checkbox"><span><strong>Rules 在新会话生效</strong><br><span class="expected">项目和 Hooks 已信任；新建会话能看到团队规则，不把旧会话结果作为验收。</span></span></label></li>
           <li><label><input type="checkbox"><span><strong>Dashboard 会话归类正确</strong><br><span class="expected">从业务仓库启动的新会话归入对应 workspace；用户目录会话保持未归类。</span></span></label></li>
-          <li><label><input type="checkbox"><span><strong>项目知识问答自动召回</strong><br><span class="expected">新会话询问可视化组件时触发 recall，并命中 VisualComponent Learning。</span></span></label></li>
+          <li><label><input type="checkbox"><span><strong>项目知识问答自动召回</strong><br><span class="expected">按新用户冷启动路径从业务仓库新建会话，发起泛化项目知识问题；Host 实际调用 recall subagent 或直接 recall，不使用旧缓存，也不要求固定 Learning 排名。</span></span></label></li>
         </ul>
         <h3>D. Workflow 与审查</h3>
         <ul class="checklist">
@@ -467,7 +477,7 @@ tests/        平台运行时自动化测试
 .github/      Windows / macOS CI</code></pre></div>
         <h3>17.3 事实优先级</h3>
         <ol><li>用户本次明确需求与验收标准。</li><li>目标业务仓库的 AGENTS、README、构建配置、接口和相邻代码。</li><li>当前 TeamAI Role/Project 投递的团队规则、Skill、Doc 与 Learning。</li><li>通用建议或外部资料。</li></ol>
-        <p>手册根据 TeamAI CLI 0.31.0 和 2026-12-05 的当前团队配置编制。后续 CLI、Profile、Workflow、namespace、Recall 覆盖或 MCP 预设变化时，应同步更新手册元信息、命令和验收基线。</p>
+        <p>手册根据 TeamAI CLI 0.31.0 和 2026-12-14 的当前团队配置编制。后续 CLI、Profile、Workflow、namespace、Recall 覆盖或 MCP 预设变化时，应同步更新手册元信息、命令和验收基线。</p>
       </section>
 
       <div class="footer">VibotCode TeamAI · 单文件离线手册 · 可直接浏览器打开或打印为 PDF。命令示例默认展示 Windows PowerShell；macOS 替换可执行文件后缀即可。</div>
