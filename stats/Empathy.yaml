@@ -1,4 +1,4 @@
-updatedAt: 2026-12-15T01:47:27.356Z
+updatedAt: 2026-12-15T01:52:15.922Z
 username: Empathy
 skills:
   project-onboarding:
@@ -8,8 +8,11 @@ skills:
     count: 43
     lastUsed: 2026-12-14T14:02:20.653Z
   change-verification:
-    count: 20
-    lastUsed: 2026-12-14T14:22:08.949Z
+    count: 21
+    lastUsed: 2026-12-15T01:47:45.457Z
+  teamai-learning-governance:
+    count: 1
+    lastUsed: 2026-12-15T01:47:45.436Z
 workflows:
   runs: 2
   succeeded: 0
@@ -31,7 +34,7 @@ daily:
     sessionsEnded: 3
     sessionsSucceeded: 2
     promptTurns: 61
-    durationMs: 30065839
+    durationMs: 30303595
     sessionsCorrected: 1
     pricedRequests: 319
     costMicros: 29986574
@@ -64,7 +67,7 @@ daily:
     sessionsEnded: 1
     sessionsSucceeded: 1
     promptTurns: 5
-    durationMs: 10240399
+    durationMs: 10528867
     sessionsCorrected: 0
     pricedRequests: 161
     costMicros: 14476140
@@ -176,7 +179,7 @@ attended:
       sessionsEnded: 3
       sessionsSucceeded: 2
       promptTurns: 61
-      durationMs: 30065839
+      durationMs: 30303595
       sessionsCorrected: 1
       pricedRequests: 319
       costMicros: 29986574
@@ -209,7 +212,7 @@ attended:
       sessionsEnded: 1
       sessionsSucceeded: 1
       promptTurns: 5
-      durationMs: 10240399
+      durationMs: 10528867
       sessionsCorrected: 0
       pricedRequests: 161
       costMicros: 14476140
