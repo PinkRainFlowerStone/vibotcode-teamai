@@ -335,15 +335,17 @@ Learning 保存与发布遵循 `rules/common/learning-publication-governance.md`
 | --- | --- |
 | 本地候选保存 | AI 先生成候选标题、候选适用范围和 Context/Solution/Lessons 内容；标题只是草案，尚未被用户批准，不得执行 contribute 或将文件交给 Workflow contribute 步骤。 |
 | 用户批准 | 展示候选摘要和路径，请用户明确确认规范名称、仓库/项目、平台/运行端、模块/组件、适用与不适用范围，以及是否合并、替代或关联已有 Learning。批准本身不表示已远程发布。 |
-| 远程 Learning 发布 | 确认、写回、去重与召回验证完成后，才可贡献最终候选；必须有远端发布证据，不能把候选生成、用户批准或 `Saved locally` 写成已采纳或已发布。 |
+| 更新 canonical | 同一主题和适用范围已有规范 Learning 时，更新唯一 canonical 文件并移除已合并旧文件；不得再次执行 `teamai contribute` 追加随机文件。 |
+| 新增独立 Learning | 只有适用边界不同、可独立召回且确有长期保留价值时才新增文件；关系和边界必须经用户确认。 |
+| 远程 Learning 发布 | 确认、写回、去重与召回验证完成后，维护者再单独批准提交/推送；必须有远端证据，不能把候选生成、用户批准或 `Saved locally` 写成已采纳或已发布。 |
 
-发布前先召回并检查同主题 Learning，优先更新或合并为单一规范知识；确需保留多份时，在 frontmatter 用 `SUPERSEDES`、`REFERENCES` 或 `CONFLICTS_WITH` 表达关系。用户修改名称、范围、关系或正文后，先同步候选文件名、frontmatter 的 `title` 与关系字段、Context、正文适用/排除边界及召回用语；重大修改需重新展示确认。不得继续发布 AI 原稿。
+发布前先召回并检查同主题 Learning，优先更新或合并为单一规范知识。官方 `teamai contribute` 每次生成新文件，不能用来更新 canonical。普通内容修订不得用 `SUPERSEDES` 保留同标题旧版本；`SUPERSEDES` 只用于边界不同、必须共存且具有审计价值的独立知识。确需保留多份时，再用 `SUPERSEDES`、`REFERENCES` 或 `CONFLICTS_WITH` 表达关系。用户修改名称、范围、关系或正文后，先同步候选文件名、frontmatter 的 `title` 与关系字段、Context、正文适用/排除边界及召回用语；重大修改需重新展示确认。不得继续发布 AI 原稿。
 
 未获明确确认时只可本地保存。沉默、分析会话的授权和无人值守运行都不能代替用户批准。官方 Workflow 应在交互 `learning` 步骤或人工审批处完成确认，再进入 `contribute`；使用 `--hitl person`，不得用 `--auto-approve` 放行 Learning 发布。无人值守必须停在远程贡献之前并报告待确认项。
 
 发布验收包括代表性的 `recall --check` 和完整 `recall`：用实际用户术语与自然同义表达检查目标知识、适用边界及重复条目影响；不机械堆词、不承诺固定排名。候选验证证据不能代替用户确认；远程发布后还应在消费端复验。检索限制须披露并获用户接受。
 
-以下命令仅用于上述门禁全部完成、用户已批准的最终候选：
+以下 `contribute` 命令仅用于上述门禁全部完成、用户已批准的**新增独立 Learning**：
 
 ```powershell
 teamai.cmd contribute `
@@ -362,6 +364,26 @@ teamai doctor --json
 ```
 
 `contribute` 报告 `Saved locally` 或“可重试队列”只表示内容已安全保留在当前 workspace，尚未完成团队发布，即使命令退出码为 0 也不能按成功处理。只有远端发布完成，且随后 `doctor --json` 中 `Contributed learnings are published` 为 `ok: true`，才算知识推送成功。若命令提示 CLI 或 workspace 未初始化，先在业务仓库根目录检查 `status --all` 和 `doctor --json`；不要用 user-scope init 修复 workspace。
+
+同主题更新使用显式维护 checkout，不依赖 `~/.teamai/projects` 内部 hash 路径。维护者先从远端 `teamai-learnings` 创建独立 checkout 或 `learning-maintenance/*` 分支，再执行：
+
+```powershell
+node "<vibotcode-teamai源码checkout>\scripts\learning-maintenance.mjs" audit `
+  --checkout "<teamai-learnings-checkout>"
+node "<vibotcode-teamai源码checkout>\scripts\learning-maintenance.mjs" update `
+  --checkout "<teamai-learnings-checkout>" `
+  --candidate "<用户确认后的候选.md>" `
+  --confirmation "<确认清单.json>"
+# 检查计划后才添加 --apply；命令不会 commit 或 push
+```
+
+团队仓库版本发布后，也可通过 Git package 调用同一脚本：`npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-learning ...`；macOS 把 `npx.cmd` 换成 `npx`。两种入口共享同一实现和审计规则。
+
+确认清单必须包含 `confirmed: true`、规范标题、适用范围、`merge-update-single-canonical` 关系决策、canonical 文件和同一 checkout 内的全部待合并文件。`--apply` 只更新 canonical 并删除已确认的重复文件；不得把其他 workspace partition 的陈旧快照放入同一次更新。随后必须复查 Git diff、运行 `audit`、代表性 Recall 和仓库检查，再由维护者单独审批提交/推送。
+
+VisualComponent 的复核样例位于 `tests/fixtures/visualcomponent-two-stage-migration-plan.json`：阶段一仅在当前 `~/.teamai/learnings-wt` 合并 2026-12-06 到 2026-12-15；阶段二在确认旧 corrupt partition 为 `0 ahead`、clean、无 pending 后，由 partition recovery 备份并隔离其中的 2026-11-24 陈旧快照。两阶段不共享确认清单，也不会读取、删除或发布用户真实数据。
+
+如果 `status --all` 显示当前 partition 为 `corrupt`，统一 setup 默认停止。确认需要恢复时，在原接入命令后添加 `--repair-partition`。入口从 `status --all` 提供的数据根定位分区，不猜内部 hash：发现 pending Learning、Learning checkout 未提交/未推送内容或 checkout 不可读时，会先把知识数据复制到 recovery 目录、生成报告并停止；只有确认没有未发布知识时才隔离整个损坏分区并继续重新初始化。不要手工删除分区目录。
 
 ### 前端 MCP
 
@@ -777,7 +799,7 @@ teamai.cmd pull --force
 4. 后端项目专属知识只进入对应服务 namespace。
 5. 修改 Workflow 后验证解析、输入绑定、Agent 引用和 `--describe`。
 6. 修改角色、项目或 namespace 后验证合法组合与错误组合的实际 pull 结果。
-7. 发布前执行 TeamAI branch health，确保 `fail = 0`；warning 只能是已记录的 6 条 `invoke` 最低版本提醒。
+7. 发布前执行 TeamAI branch health，确保 `0 fail / 7 warn / 0 info`；warning 只能是已记录的 1 条 recall 文件夹结构说明和 6 条 `invoke` 最低版本提醒。
 8. 通过 Pull Request 评审后再合入和发布。
 
 分支检查示例：

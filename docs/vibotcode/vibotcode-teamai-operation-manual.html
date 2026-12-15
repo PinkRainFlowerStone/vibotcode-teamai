@@ -21,7 +21,7 @@
 <body>
   <header class="topbar">
     <div class="brand">VibotCode TeamAI 操作手册</div>
-    <div class="version">TeamAI CLI 0.31.0 · 2026-12-14</div>
+    <div class="version">TeamAI CLI 0.31.0 · 2026-12-15</div>
     <div class="search-wrap"><input id="manual-search" type="search" placeholder="搜索功能、命令、故障或验收项" aria-label="搜索手册"></div>
   </header>
   <div class="layout">
@@ -42,7 +42,7 @@
         <p class="eyebrow">团队 AI 资源、工作流与知识协作</p>
         <h1>VibotCode TeamAI 完整操作手册</h1>
         <p class="lede">面向团队成员、项目维护者和版本维护者的统一说明。覆盖 Windows 与 macOS 接入、场景选择、资源同步、工作流、按需 MCP、Dashboard、知识沉淀、发布流程和可执行验收清单。</p>
-        <div class="meta"><span class="tag ok">基线版本：0.31.0</span><span class="tag">更新日期：2026-12-14</span><span class="tag">当前团队配置</span><span class="tag">Windows / macOS</span><span class="tag">默认 Agent：Codex</span></div>
+        <div class="meta"><span class="tag ok">基线版本：0.31.0</span><span class="tag">更新日期：2026-12-15</span><span class="tag">当前团队配置</span><span class="tag">Windows / macOS</span><span class="tag">默认 Agent：Codex</span></div>
       </div>
       <div id="no-results" class="no-results">没有匹配章节。请尝试搜索 Role、Project、MCP、Dashboard、pull 或具体服务名。</div>
 
@@ -285,7 +285,7 @@ teamai.cmd session list
 teamai.cmd workflow resume</code></pre></div>
       </section>
 
-      <section id="knowledge" data-search="知识 recall learning contribute session save push pull search publish scorer 更新时机">
+      <section id="knowledge" data-search="知识 recall learning contribute canonical audit plan update duplicate title supersedes session save push publish scorer 更新时机">
         <h2>12. 知识更新与会话协作</h2>
         <h3>12.1 何时更新团队知识</h3>
         <ul><li>完成一次可复用的故障定位、平台适配或流程改进，并有仓库证据或验证结果。</li><li>发现现有 Skill、Rule、Doc 与真实项目不一致，需要修正文档或适用边界。</li><li>多个成员重复遇到同一问题，经验已具备稳定复用价值。</li><li>PR/MR 合并后形成新的团队约定、接口事实或维护流程。</li></ul>
@@ -306,17 +306,29 @@ teamai.cmd recall "模块 组件 职责 调用链 architecture component respons
         <h3>12.4 贡献 Learning</h3>
         <p>正式流程以 <code>rules/common/learning-publication-governance.md</code> 和 <code>skills/common/teamai-learning-governance/SKILL.md</code> 为准，覆盖手工分享、官方 <code>teamai-share-learnings</code> Workflow、friction reminder 降级及其他 Session 的经验提炼。</p>
         <div class="callout warn"><strong>能力边界</strong>该治理约束的是 Agent、Workflow 和团队发布维护流程，属于团队操作门禁，不是 <code>teamai-cli</code> 的技术权限控制。它无法阻止成员绕过 Agent，在终端直接执行官方 <code>teamai contribute</code>；直接操作 CLI 时仍须人工遵守确认、去重、范围写回、召回验证和远端发布验收要求。</div>
-        <table><thead><tr><th>状态</th><th>判定与下一步</th></tr></thead><tbody><tr><td>本地候选保存</td><td>AI 先生成候选标题、候选适用范围及 Context/Solution/Lessons 内容；标题只是草案，不得 contribute 或交给 Workflow contribute 步骤。</td></tr><tr><td>用户批准</td><td>展示摘要与候选路径，用户明确确认规范名称、仓库/项目、平台/运行端、模块/组件、适用与不适用范围，以及合并、替代或关联决定；此时尚未远程发布。</td></tr><tr><td>远程 Learning 发布</td><td>确认、写回、去重和召回验证完成后才可发布最终候选；需远端证据。候选生成、用户批准或 Saved locally 都不能写成已采纳或已发布。</td></tr></tbody></table>
-        <ol><li>先召回并检查同主题 Learning，优先更新或合并为单一规范知识；多份必须保留时，在 frontmatter 使用 <code>SUPERSEDES</code>、<code>REFERENCES</code> 或 <code>CONFLICTS_WITH</code> 记录关系。</li><li>用户修改名称、范围、关系或内容后，先写回候选文件名、frontmatter 的 <code>title</code> 与关系字段、Context、正文适用/排除边界和召回用语；重大修改重新展示确认，不得发布旧稿。</li><li>执行代表性 <code>recall --check</code> 和完整 <code>recall</code>，检查目标知识、重复条目影响及范围；自然覆盖用户术语，不机械堆词、不承诺固定排名。发布后在消费端复验，检索限制应披露并获用户接受。</li><li>未确认只可本地保存。沉默、会话分析授权和无人值守都不能代替用户确认；无人值守停在远程发布前并报告待确认项。</li></ol>
+        <table><thead><tr><th>状态</th><th>判定与下一步</th></tr></thead><tbody><tr><td>本地候选保存</td><td>标题、适用范围和内容只是草案，不得 contribute 或交给 Workflow contribute 步骤。</td></tr><tr><td>用户批准</td><td>用户明确确认规范名称、适用/不适用范围，以及合并、替代或关联决定；此时仍未远程发布。</td></tr><tr><td>更新 canonical</td><td>同主题和范围已有规范知识时，在显式 Learning checkout 更新唯一文件并移除已确认的重复版本；不得再次 contribute。</td></tr><tr><td>新增独立 Learning</td><td>只有边界不同、可独立召回且长期保留有价值时才新增，关系与范围需用户确认。</td></tr><tr><td>远程发布</td><td>确认、写回、去重、Recall 和 diff 验证后，由维护者单独审批 commit/push。</td></tr></tbody></table>
+        <ol><li>先召回同主题 Learning。官方 <code>teamai contribute</code> 会生成新文件，不能用于更新 canonical；普通同标题修订也不能依赖 <code>SUPERSEDES</code> 保留旧版本。</li><li><code>SUPERSEDES</code> 只用于边界不同、必须共存且有审计价值的独立知识；其他场景优先合并为单一 canonical。</li><li>用户修改名称、范围、关系或内容后，写回文件名、title、关系、Context 和正文边界，再重新确认和验证 Recall。</li><li>未确认或无人值守时只保留本地候选，停在远程发布前。</li></ol>
         <div class="callout warn"><strong>Workflow 人工门禁</strong>在官方 Workflow 的交互 <code>learning</code> 步骤或人工审批处完成确认，再进入 <code>contribute</code>；使用 <code>--hitl person</code>，不得用 <code>--auto-approve</code> 放行 Learning 发布。召回验证不能代替用户批准。</div>
-        <div class="codebox"><div class="label">仅发布用户批准且门禁完成的最终候选 · Windows PowerShell</div><button class="copy">复制</button><pre><code>teamai.cmd contribute `
+        <div class="codebox"><div class="label">仅新增独立 Learning 使用 · Windows PowerShell</div><button class="copy">复制</button><pre><code>teamai.cmd contribute `
   --file "&lt;learning-file.md&gt;" `
   --title "&lt;用户确认的规范标题&gt;" `
   --namespace "&lt;active-namespace&gt;" `
   --scope workspace
 teamai.cmd doctor --json</code></pre></div>
         <p>namespace 必须是当前激活并允许的 learnings namespace。<code>Saved locally</code> 或“可重试队列”只表示内容已保留在当前 workspace，尚未完成团队发布，即使命令退出码为 0 也不能按成功处理。只有远端发布完成，且随后 doctor 的 <code>Contributed learnings are published</code> 为 <code>ok: true</code>，才算知识推送成功。若提示 CLI 或 workspace 未初始化，先在业务仓库根目录检查 <code>status --all</code> 和 <code>doctor --json</code>，不要用 user-scope init 修复 workspace。多人采用且高置信度的 Learning 可通过 <code>teamai recall promote</code> 候选流程提升为 Skill、Rule 或 Doc。</p>
-        <div class="codebox"><div class="label">同一最终候选 · macOS/Linux · 单行命令</div><button class="copy">复制</button><pre><code>teamai contribute --file "&lt;learning-file.md&gt;" --title "&lt;用户确认的规范标题&gt;" --namespace "&lt;active-namespace&gt;" --scope workspace
+        <p><code>vibotcode-teamai-learning</code> 提供 <code>audit</code>、<code>plan</code> 和 <code>update</code>。<code>audit</code> 检查重复标题、同标题 <code>SUPERSEDES</code>，以及悬空、自指和循环关系；<code>plan</code> 根据已审阅 inventory 生成单一 canonical 合并方案；<code>update</code> 必须指向显式 <code>teamai-learnings</code> 或 <code>learning-maintenance/*</code> Git checkout。<code>update</code> 默认只输出计划，只有添加 <code>--apply</code> 才修改该 checkout 的本地工作树，且始终不会 commit 或 push。</p>
+        <div class="platform-switch" data-switch="learning-maintenance"><button class="active" data-platform="windows">Windows</button><button data-platform="macos">macOS / Linux</button></div>
+        <div class="platform-block" data-group="learning-maintenance" data-platform="windows"><div class="codebox"><div class="label">PowerShell · canonical audit / plan / update</div><button class="copy">复制</button><pre><code>npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-learning audit --checkout "&lt;teamai-learnings-checkout&gt;"
+npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-learning plan --inventory "&lt;reviewed-learning-inventory.json&gt;" --title "&lt;canonical-title&gt;" --preferred-file "&lt;learnings/canonical.md&gt;"
+npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-learning update --checkout "&lt;teamai-learnings-checkout&gt;" --candidate "&lt;confirmed-candidate.md&gt;" --confirmation "&lt;confirmation.json&gt;"
+# 审查上述计划后，才在同一 update 命令末尾添加 --apply</code></pre></div></div>
+        <div class="platform-block" data-group="learning-maintenance" data-platform="macos" hidden><div class="codebox"><div class="label">Terminal · canonical audit / plan / update</div><button class="copy">复制</button><pre><code>npx --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-learning audit --checkout "&lt;teamai-learnings-checkout&gt;"
+npx --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-learning plan --inventory "&lt;reviewed-learning-inventory.json&gt;" --title "&lt;canonical-title&gt;" --preferred-file "&lt;learnings/canonical.md&gt;"
+npx --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-learning update --checkout "&lt;teamai-learnings-checkout&gt;" --candidate "&lt;confirmed-candidate.md&gt;" --confirmation "&lt;confirmation.json&gt;"
+# 审查上述计划后，才在同一 update 命令末尾添加 --apply</code></pre></div></div>
+        <div class="callout warn"><strong>禁止跨 scope 合并</strong>确认清单中的 canonical 文件和全部待合并文件必须来自同一个显式 checkout。不得把其他 workspace partition、recovery 备份或陈旧快照传入同一次 <code>update</code>。</div>
+        <p><strong>VisualComponent 两阶段示例：</strong>第一阶段只在当前用户 Learning checkout 内合并 2026-12-06 与 2026-12-15 的同范围记录。第二阶段单独处理旧 corrupt workspace partition 中 2026-11-24 的快照；该快照落后远端 3 个提交，即使确认 <code>ahead = 0</code>、工作树 clean、pending 为空，也只进入分区恢复的备份与隔离流程，不能加入第一阶段的 canonical update。</p>
+        <div class="codebox"><div class="label">仅新增独立 Learning 使用 · macOS/Linux</div><button class="copy">复制</button><pre><code>teamai contribute --file "&lt;learning-file.md&gt;" --title "&lt;用户确认的规范标题&gt;" --namespace "&lt;active-namespace&gt;" --scope workspace
 teamai doctor --json</code></pre></div>
         <h3>12.5 Session 记录与团队同步</h3>
         <div class="codebox"><div class="label">会话常用命令</div><button class="copy">复制</button><pre><code>teamai.cmd session platforms
@@ -392,10 +404,11 @@ teamai.cmd list skills --source repo</code></pre></div>
         <div class="callout"><strong>macOS 命令替换</strong>把 <code>teamai.cmd</code> 替换为 <code>teamai</code>，把 <code>npx.cmd</code> 替换为 <code>npx</code>。其余参数一致，入口会通过 <code>process.platform</code> 自动选择平台命令。</div>
       </section>
 
-      <section id="troubleshooting" data-search="故障 排查 github unavailable filename too long rules invoke denied missing dashboard no data macos mcp">
+      <section id="troubleshooting" data-search="故障 排查 github unavailable corrupt partition repair pending dirty ahead unreadable recovery filename too long rules invoke denied missing dashboard no data macos mcp">
         <h2>15. 常见问题与处理</h2>
         <details open><summary>GitHub authentication unavailable</summary><div><p>Provider 为 <code>github</code> 时需要 <code>gh</code> 安装且已认证。执行 <code>gh auth status</code>；不需要 GitHub API/PR 能力时，重新用 <code>--provider git</code> 接入。SSH 仓库仍由现有 Git 凭据访问。</p></div></details>
         <details><summary>知识推送或归档提示 CLI / workspace 未初始化</summary><div><p>不需要再做一次全局初始化。进入业务 Git 仓库根目录，确认 CLI 为 0.31.0，然后执行 <code>teamai.cmd status --all</code> 和 <code>teamai.cmd doctor --json</code>。当前 partition 必须是 <code>[active]</code>，doctor 的内部 scope 必须是 <code>project</code>。若仍异常，重新运行统一 setup 入口；不要依赖固定的 <code>~/.teamai/team-repo</code> 路径。</p></div></details>
+        <details><summary>status 显示 corrupt partition</summary><div><p>统一 setup 默认停止，不会自动覆盖或删除损坏分区，也不要手工定位、删除内部 hash 目录。确认需要恢复时，在原接入命令后显式添加 <code>--repair-partition</code>；Windows 和 macOS/Linux 均使用相同参数。入口从 <code>status --all</code> 返回的数据根定位目标分区，并检查四类待保护状态：<code>pending-learnings</code> 中存在候选、Learning checkout 工作树 dirty、分支相对 <code>origin/teamai-learnings</code> 为 ahead，或 checkout/远端关系不可读。命中任一项时，会复制可读取的知识到 recovery 目录、写出报告、保留原分区并停止，必须先由维护者核对知识。只有 pending 为空、工作树 clean、ahead 为 0 且 checkout 可读时，才把整个 corrupt partition 隔离到 recovery 备份后继续初始化；behind 数量会记录用于判断快照新旧，但不会单独阻止安全隔离。</p><div class="platform-switch" data-switch="partition-repair"><button class="active" data-platform="windows">Windows</button><button data-platform="macos">macOS / Linux</button></div><div class="platform-block" data-group="partition-repair" data-platform="windows"><div class="codebox"><div class="label">PowerShell · 在原 setup 命令后添加</div><button class="copy">复制</button><pre><code>npx.cmd --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-setup --profile &lt;profile-id&gt; --repair-partition</code></pre></div></div><div class="platform-block" data-group="partition-repair" data-platform="macos" hidden><div class="codebox"><div class="label">Terminal · 在原 setup 命令后添加</div><button class="copy">复制</button><pre><code>npx --yes --package "git+ssh://git@ssh.github.com:443/PinkRainFlowerStone/vibotcode-teamai.git#main" vibotcode-teamai-setup --profile &lt;profile-id&gt; --repair-partition</code></pre></div></div></div></details>
         <details><summary>新设备没有 user scope</summary><div><p>这是正常状态。统一入口会自动改用 <code>--no-inherit-user-scope</code> 并继续 workspace 初始化。只有已经存在有效 user scope 时才继承；不要为了 workspace 接入额外执行 user-scope init。</p></div></details>
         <details><summary>项目知识没有自动召回</summary><div><p>先确认完整的 <code>rules/teamai-recall/</code> 三文件已投递，并完成项目与 Hooks 信任。<code>recall --check</code> 只能检查检索管道，不能证明自动触发。关闭旧会话，从业务仓库根目录新建会话并发起自然语言项目知识问答，检查 Host 是否实际调用 <code>teamai-recall</code> 或直接运行 <code>teamai recall</code>。不要用旧会话、旧缓存或本地源码答案替代冷启动证据。</p></div></details>
         <details><summary>执行 init 后没有生成业务仓库内的 ./teamai 目录</summary><div><p>这是 workspace scope 的正常行为。配置与团队 checkout 位于 <code>~/.teamai/projects</code> 的隔离分区，Skills/Rules 投递到 Agent 对应目录。不要依赖内部 hash 路径；使用 <code>teamai status</code>、<code>doctor</code> 和 <code>list</code> 检查。</p></div></details>
@@ -431,6 +444,7 @@ teamai.cmd pull --force</code></pre></div><p>若失败发生在首次 clone，�
           <li><label><input type="checkbox"><span><strong>非法 Role/Project 被拒绝</strong><br><span class="expected">入口在执行 TeamAI 前停止，不产生错误资源投递。</span></span></label></li>
           <li><label><input type="checkbox"><span><strong>github 与 git Provider 均符合预期</strong><br><span class="expected">github 检查 gh；git 只依赖现有 Git/SSH，不宣称可创建 PR。</span></span></label></li>
           <li><label><input type="checkbox"><span><strong>无 user scope 可正常接入</strong><br><span class="expected">入口使用 workspace-only 模式，不要求额外全局初始化。</span></span></label></li>
+          <li><label><input type="checkbox"><span><strong>corrupt partition 安全恢复</strong><br><span class="expected">默认停止；仅显式 --repair-partition。pending、dirty、ahead 或 unreadable 时备份并停止，安全时才隔离旧分区并重新初始化。</span></span></label></li>
           <li><label><input type="checkbox"><span><strong>Partition 与 Recall 管道门禁有效</strong><br><span class="expected">当前 partition 为 active；doctor 为 project scope 且 recallEnabled；recall --check 返回标准结果。该项不代表自动触发通过。</span></span></label></li>
         </ul>
         <h3>C. 资源与会话</h3>
@@ -455,8 +469,8 @@ teamai.cmd pull --force</code></pre></div><p>若失败发生在首次 clone，�
           <li><label><input type="checkbox"><span><strong>隔离与清理正确</strong><br><span class="expected">辅助进程只加载所选工具，业务仓库不可写，退出后无持久配置和临时目录残留。</span></span></label></li>
           <li><label><input type="checkbox"><span><strong>预设校验通过</strong><br><span class="expected"><code>vibotcode-teamai-mcp --validate</code> 与三个工具的 dry-run 符合锁定版本。</span></span></label></li>
         </ul>
-        <h3>F. 发布门禁</h3>
-        <ul class="checklist"><li><label><input type="checkbox"><span><strong>仓库检查通过</strong><br><span class="expected"><code>npm run check</code> 通过；Platform check 的 Windows/macOS 矩阵通过。</span></span></label></li><li><label><input type="checkbox"><span><strong>Branch health 符合基线</strong><br><span class="expected">0 fail / 6 预期 invoke warnings / 0 info，无额外 warning。</span></span></label></li><li><label><input type="checkbox"><span><strong>隔离消费端验证完成</strong><br><span class="expected">至少一个合法组合 init/pull 成功；相关 Agent、Skill、Workflow 与规则完整。</span></span></label></li></ul>
+        <h3>F. Learning 与发布门禁</h3>
+        <ul class="checklist"><li><label><input type="checkbox"><span><strong>canonical audit 通过</strong><br><span class="expected">检查重复标题、同标题 SUPERSEDES、悬空/自指/循环关系；同范围修订走显式 checkout 的 update，不用 contribute。</span></span></label></li><li><label><input type="checkbox"><span><strong>canonical update 边界正确</strong><br><span class="expected">默认仅输出计划；--apply 只改本地工作树且不 commit/push；同一次 update 不混入其他 partition 或 recovery 快照。</span></span></label></li><li><label><input type="checkbox"><span><strong>仓库检查通过</strong><br><span class="expected"><code>npm run check</code> 通过；Platform check 的 Windows/macOS 矩阵通过。</span></span></label></li><li><label><input type="checkbox"><span><strong>Branch health 符合当前基线</strong><br><span class="expected">0 fail / 7 预期 warnings / 0 info，无额外 warning。</span></span></label></li><li><label><input type="checkbox"><span><strong>隔离消费端验证完成</strong><br><span class="expected">至少一个合法组合 init/pull 成功；相关 Agent、Skill、Workflow 与规则完整。</span></span></label></li></ul>
       </section>
 
       <section id="appendix" data-search="附录 profiles 目录 版本 来源 authority 23">
@@ -477,7 +491,7 @@ tests/        平台运行时自动化测试
 .github/      Windows / macOS CI</code></pre></div>
         <h3>17.3 事实优先级</h3>
         <ol><li>用户本次明确需求与验收标准。</li><li>目标业务仓库的 AGENTS、README、构建配置、接口和相邻代码。</li><li>当前 TeamAI Role/Project 投递的团队规则、Skill、Doc 与 Learning。</li><li>通用建议或外部资料。</li></ol>
-        <p>手册根据 TeamAI CLI 0.31.0 和 2026-12-14 的当前团队配置编制。后续 CLI、Profile、Workflow、namespace、Recall 覆盖或 MCP 预设变化时，应同步更新手册元信息、命令和验收基线。</p>
+        <p>手册根据 TeamAI CLI 0.31.0 和 2026-12-15 的当前团队配置编制。后续 CLI、Profile、Workflow、namespace、Recall 覆盖、Learning canonical 维护、partition 恢复或 MCP 预设变化时，应同步更新手册元信息、命令和验收基线。</p>
       </section>
 
       <div class="footer">VibotCode TeamAI · 单文件离线手册 · 可直接浏览器打开或打印为 PDF。命令示例默认展示 Windows PowerShell；macOS 替换可执行文件后缀即可。</div>

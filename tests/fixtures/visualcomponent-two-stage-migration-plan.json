@@ -1,0 +1,30 @@
+{
+  "canonicalTitle": "VisualComponent 可视化搭建器的模块协议与扩展边界",
+  "stage1": {
+    "scope": "current-user-learning-checkout",
+    "source": "~/.teamai/learnings-wt",
+    "canonicalFile": "learnings/visualcomponent-可视化搭建器的模块协议与扩展边界-2026-12-15-rls55x.md",
+    "mergeFrom": [
+      "learnings/visualcomponent-可视化搭建器的模块协议与扩展边界-2026-12-06-0fsxsp.md"
+    ],
+    "removeFromRecall": [
+      "learnings/visualcomponent-可视化搭建器的模块协议与扩展边界-2026-12-06-0fsxsp.md"
+    ],
+    "relationshipDecision": "merge-update-single-canonical",
+    "publishAction": "maintainer-update-branch",
+    "requiresUserConfirmation": true
+  },
+  "stage2": {
+    "scope": "corrupt-workspace-partition-snapshot",
+    "source": "<corrupt-workspace-partition>/learnings-wt",
+    "staleFile": "learnings/visualcomponent-可视化搭建器的模块协议与扩展边界-2026-11-24-0jap66.md",
+    "verifiedState": { "ahead": 0, "behind": 3, "clean": true, "pendingCount": 0 },
+    "action": "partition-recovery-backup-and-quarantine",
+    "preconditions": [
+      "confirm ahead is 0",
+      "confirm checkout is clean",
+      "confirm pending-learnings is empty"
+    ],
+    "mustNotPassToCanonicalUpdate": true
+  }
+}

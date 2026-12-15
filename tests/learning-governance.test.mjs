@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   assessLearningPublicationReadiness,
+  selectLearningPublicationRoute,
   validateConfirmedLearningCandidate,
   validateLearningGovernance
 } from '../scripts/learning-governance-contract.mjs';
@@ -62,6 +63,17 @@ test('unattended flows cannot publish even with a complete candidate', () => {
   });
   assert.equal(result.publish, false);
   assert.deepEqual(result.blockers, ['unattended']);
+});
+
+test('same-subject revisions use the canonical update path instead of contribute', () => {
+  assert.equal(selectLearningPublicationRoute({
+    existingCanonical: true,
+    sameApplicabilityScope: true
+  }), 'canonical-update');
+  assert.equal(selectLearningPublicationRoute({
+    independentlyUseful: true,
+    distinctBoundary: true
+  }), 'new-independent-learning');
 });
 
 test('publication opens only after confirmation, write-back, deduplication, and recall validation', () => {

@@ -1,0 +1,26 @@
+{
+  "scope": "current-user-learning-checkout",
+  "source": "~/.teamai/learnings-wt",
+  "branch": "teamai-learnings",
+  "gitState": { "ahead": 0, "behind": 0, "clean": true },
+  "records": [
+    {
+      "file": "learnings/visualcomponent-可视化搭建器的模块协议与扩展边界-2026-12-06-0fsxsp.md",
+      "title": "VisualComponent 可视化搭建器的模块协议与扩展边界",
+      "normalizedTitle": "visualcomponent 可视化搭建器的模块协议与扩展边界",
+      "date": "2026-12-06",
+      "relations": { "SUPERSEDES": [], "REFERENCES": [], "CONFLICTS_WITH": [] }
+    },
+    {
+      "file": "learnings/visualcomponent-可视化搭建器的模块协议与扩展边界-2026-12-15-rls55x.md",
+      "title": "VisualComponent 可视化搭建器的模块协议与扩展边界",
+      "normalizedTitle": "visualcomponent 可视化搭建器的模块协议与扩展边界",
+      "date": "2026-12-15",
+      "relations": {
+        "SUPERSEDES": ["visualcomponent-可视化搭建器的模块协议与扩展边界-2026-12-06-0fsxsp.md"],
+        "REFERENCES": [],
+        "CONFLICTS_WITH": []
+      }
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import { validateRecallRuleSet } from './recall-rule-contract.mjs';
 import { validateLearningGovernance } from './learning-governance-contract.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const packageManifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
 function fail(message) {
   console.error(`Error: ${message}`);
@@ -156,6 +157,17 @@ for (const problem of validateRecallRuleSet(recallRuleDirectory)) {
 
 for (const problem of validateLearningGovernance(root)) {
   fail(`learning governance: ${problem}.`);
+}
+
+for (const relativePath of [
+  'scripts/learning-catalog.mjs',
+  'scripts/learning-maintenance.mjs',
+  'scripts/partition-recovery.mjs'
+]) {
+  if (!fs.existsSync(path.join(root, relativePath))) fail(`${relativePath} is required.`);
+}
+if (packageManifest.bin?.['vibotcode-teamai-learning'] !== 'scripts/learning-maintenance.mjs') {
+  fail('package.json must expose vibotcode-teamai-learning through scripts/learning-maintenance.mjs.');
 }
 
 if (process.exitCode) process.exit();

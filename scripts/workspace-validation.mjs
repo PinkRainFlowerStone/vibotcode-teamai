@@ -106,21 +106,35 @@ export function parseStatusPartitions(output) {
   return partitions;
 }
 
-export function findActiveWorkspacePartition(output, workspaceRoot, platform = process.platform) {
+export function parseStatusDataRoot(output) {
+  const text = stripAnsi(output);
+  const match = text.match(/Project data partitions\s*\((.+?)\):\s*$/mu);
+  return match?.[1]?.trim() ?? null;
+}
+
+export function findWorkspacePartition(output, workspaceRoot, platform = process.platform) {
   const expected = comparablePath(workspaceRoot, platform);
   const matching = parseStatusPartitions(output).filter((partition) =>
     partition.projectPath && comparablePath(partition.projectPath, platform) === expected
   );
-  if (matching.length !== 1) {
-    throw new Error(`Expected exactly one TeamAI partition for ${workspaceRoot}, found ${matching.length}.`);
+  if (matching.length > 1) {
+    throw new Error(`Expected at most one TeamAI partition for ${workspaceRoot}, found ${matching.length}.`);
   }
-  if (matching[0].scope !== 'workspace') {
-    throw new Error(`The current partition is '${matching[0].scope ?? 'unknown'}' scope, not workspace scope.`);
+  return matching[0] ?? null;
+}
+
+export function findActiveWorkspacePartition(output, workspaceRoot, platform = process.platform) {
+  const matching = findWorkspacePartition(output, workspaceRoot, platform);
+  if (!matching) {
+    throw new Error(`Expected exactly one TeamAI partition for ${workspaceRoot}, found 0.`);
   }
-  if (matching[0].state !== 'active') {
-    throw new Error(`The current partition is '${matching[0].state}', not active.`);
+  if (matching.scope !== 'workspace') {
+    throw new Error(`The current partition is '${matching.scope ?? 'unknown'}' scope, not workspace scope.`);
   }
-  return matching[0];
+  if (matching.state !== 'active') {
+    throw new Error(`The current partition is '${matching.state}', not active.`);
+  }
+  return matching;
 }
 
 export function validateRecallCheck(output) {

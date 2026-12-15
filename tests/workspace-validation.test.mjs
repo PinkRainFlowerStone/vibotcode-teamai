@@ -6,6 +6,8 @@ import test from 'node:test';
 
 import {
   findActiveWorkspacePartition,
+  findWorkspacePartition,
+  parseStatusDataRoot,
   parseDoctorReport,
   resolveUserScopeInheritance,
   validateDoctorReport,
@@ -69,11 +71,13 @@ info     project: C:\\Users\\Member\\Work\\Repo  (workspace)
   const partition = findActiveWorkspacePartition(output, 'c:\\users\\member\\work\\repo', 'win32');
   assert.equal(partition.state, 'active');
   assert.equal(partition.scope, 'workspace');
+  assert.equal(parseStatusDataRoot(output), 'C:\\Users\\Member\\.teamai\\projects');
 });
 
 test('status --all rejects a corrupt partition', () => {
   const output = `info   repo-a1b2  [corrupt — dir name does not match anchor]\ninfo     project: /work/repo  (workspace)`;
   assert.throws(() => findActiveWorkspacePartition(output, '/work/repo', 'linux'), /not active/);
+  assert.equal(findWorkspacePartition(output, '/work/repo', 'linux').state, 'corrupt — dir name does not match anchor');
 });
 
 test('recall smoke accepts both relevance outcomes but rejects an unreadable workspace', () => {

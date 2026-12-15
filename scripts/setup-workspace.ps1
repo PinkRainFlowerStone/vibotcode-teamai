@@ -10,6 +10,7 @@ param(
   [switch]$InheritUserScope,
   [switch]$NoInheritUserScope,
   [switch]$Reconfigure,
+  [switch]$RepairPartition,
   [switch]$DryRun,
   [switch]$ListProfiles
 )
@@ -43,6 +44,9 @@ if ($NoInheritUserScope) {
 }
 if ($Reconfigure) {
   $arguments += '--reconfigure'
+}
+if ($RepairPartition) {
+  $arguments += '--repair-partition'
 }
 if ($DryRun) {
   $arguments += '--dry-run'

@@ -21,6 +21,9 @@ const REQUIRED_RULE_TERMS = [
   'SUPERSEDES',
   'REFERENCES',
   'CONFLICTS_WITH',
+  'canonical update',
+  'vibotcode-teamai-learning update',
+  'same-title version chain',
   'teamai recall --check',
   'full `teamai recall`',
   'Unattended flows'
@@ -32,6 +35,9 @@ const REQUIRED_SKILL_TERMS = [
   'The user must explicitly confirm',
   'filename and frontmatter `title`',
   'The final contributed file must match what the user confirmed',
+  'Do not use `teamai contribute` for a canonical update',
+  '`SUPERSEDES` is reserved',
+  'vibotcode-teamai-learning update',
   'teamai recall --check',
   'full `teamai recall`',
   'Otherwise preserve the local candidate and stop before remote publication'
@@ -51,6 +57,17 @@ export function assessLearningPublicationReadiness({
   if (!relationshipsReviewed) blockers.push('relationships');
   if (!recallValidated) blockers.push('recall');
   return { publish: blockers.length === 0, blockers };
+}
+
+export function selectLearningPublicationRoute({
+  existingCanonical = false,
+  sameApplicabilityScope = false,
+  independentlyUseful = false,
+  distinctBoundary = false
+} = {}) {
+  if (existingCanonical && sameApplicabilityScope) return 'canonical-update';
+  if (independentlyUseful && distinctBoundary) return 'new-independent-learning';
+  return 'local-candidate';
 }
 
 export function learningTitleSlug(title) {

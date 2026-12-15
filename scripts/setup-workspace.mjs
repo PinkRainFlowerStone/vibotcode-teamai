@@ -9,8 +9,10 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { detectRuntimePlatform, platformCommand } from './platform-runtime.mjs';
+import { recoverCorruptWorkspacePartition } from './partition-recovery.mjs';
 import {
   findActiveWorkspacePartition,
+  findWorkspacePartition,
   parseDoctorReport,
   resolveUserScopeInheritance,
   validateDoctorReport,
@@ -114,6 +116,7 @@ function parseArgs(argv, defaults) {
     provider: defaults.provider,
     inheritUserScope: defaults.inheritUserScope ?? 'auto',
     reconfigure: false,
+    repairPartition: false,
     dryRun: false,
     listProfiles: false,
     help: false
@@ -147,6 +150,9 @@ function parseArgs(argv, defaults) {
         break;
       case '--reconfigure':
         options.reconfigure = true;
+        break;
+      case '--repair-partition':
+        options.repairPartition = true;
         break;
       case '--dry-run':
         options.dryRun = true;
@@ -193,6 +199,7 @@ Options:
   --inherit-user-scope        Inherit user resources when a valid user scope exists
   --no-inherit-user-scope     Disable user-scope inheritance
   --reconfigure               Pass --force to init for an existing workspace
+  --repair-partition          Back up and quarantine a corrupt partition before init
   --dry-run                   Validate and print commands without executing TeamAI
   --list-profiles             List every supported non-interactive profile
   --help                      Show this help
@@ -402,6 +409,51 @@ function buildCommands(options, profile, teamaiCommand, inheritance) {
   ];
 }
 
+function checkExistingPartition(workspaceRoot, options, teamaiCommand) {
+  const status = run(teamaiCommand, ['status', '--all'], {
+    cwd: workspaceRoot,
+    capture: true,
+    allowFailure: true
+  });
+  const output = `${status.stdout || ''}${status.stderr || ''}`.trim();
+  if (!output) return null;
+
+  let partition;
+  try {
+    partition = findWorkspacePartition(output, workspaceRoot, runtimePlatform.id);
+  } catch (error) {
+    fail(`TeamAI preflight partition check failed: ${error.message}`);
+  }
+  if (!partition || !partition.state.toLowerCase().startsWith('corrupt')) return null;
+  if (!options.repairPartition) {
+    fail(`The existing TeamAI partition '${partition.slug}' is corrupt (${partition.state}). Re-run with --repair-partition to create a recovery backup before reinitialization.`);
+  }
+
+  let recovery;
+  try {
+    recovery = recoverCorruptWorkspacePartition({
+      statusOutput: output,
+      workspaceRoot,
+      platform: runtimePlatform.id,
+      apply: !options.dryRun
+    });
+  } catch (error) {
+    fail(`TeamAI partition recovery failed: ${error.message}`);
+  }
+  console.log(`Partition recovery action: ${recovery.action}`);
+  console.log(`Recovery backup: ${recovery.backupDirectory}`);
+  if (options.dryRun) {
+    console.log('Dry run: the corrupt partition was inspected but not moved or copied.');
+    return recovery;
+  }
+  console.log(`Recovery report: ${recovery.reportPath}`);
+  if (!recovery.repaired) {
+    fail('The corrupt partition contains pending, dirty, ahead, or unreadable Learning data. A recovery copy was created, the original partition was left intact, and automatic reinitialization stopped. A maintainer must reconcile that knowledge first.');
+  }
+  console.log(`Corrupt partition quarantined at: ${recovery.partitionBackupPath}`);
+  return recovery;
+}
+
 const config = loadJson(profilesPath);
 const { profileMap, combinationMap } = validateProfiles(config);
 const options = parseArgs(process.argv.slice(2), config.defaults);
@@ -441,6 +493,7 @@ const workspaceRoot = resolveWorkspaceRoot();
 const inheritance = resolveUserScopeInheritance(options.inheritUserScope, os.homedir());
 runPreflight(workspaceRoot, options, config, selectedProfile, inheritance);
 const teamaiCommand = platformCommand('teamai', runtimePlatform.id);
+checkExistingPartition(workspaceRoot, options, teamaiCommand);
 const commands = buildCommands(options, selectedProfile, teamaiCommand, inheritance);
 
 if (options.dryRun) {

@@ -9,7 +9,11 @@
 ## 2. Review existing knowledge
 
 - Before publication, recall and inspect Learning entries about the same subject. Prefer updating or merging into one canonical Learning instead of publishing near-duplicates.
-- Record whether the candidate replaces, merges with, references, or conflicts with existing knowledge. When multiple files must remain, use `SUPERSEDES`, `REFERENCES`, or `CONFLICTS_WITH` in frontmatter to express the relationship.
+- Classify the candidate as one of four states: local candidate, canonical update, new independent Learning, or remote publication.
+- If a canonical Learning already covers the same title and applicability scope, treat the change as a canonical update. Do not run `teamai contribute`: it always creates a new filename and leaves both versions eligible for Recall.
+- A canonical update must use an explicit `teamai-learnings` or `learning-maintenance/*` checkout and the controlled `vibotcode-teamai-learning update` path. The resulting diff replaces the canonical content and removes merged duplicates before any maintainer commit or push.
+- Use `SUPERSEDES` only when two independently useful Learnings must coexist because their boundaries differ and the history has audit value. It is not the default mechanism for an ordinary revision or a same-title version chain.
+- Record whether the candidate replaces, merges with, references, or conflicts with existing knowledge. When multiple independent files must remain, use `SUPERSEDES`, `REFERENCES`, or `CONFLICTS_WITH` in frontmatter to express the relationship.
 
 ## 3. Obtain explicit user confirmation
 
@@ -31,7 +35,9 @@
 
 ## 6. Publish only the confirmed candidate
 
-- Only after confirmation, write-back, relationship review, and recall validation may the attended flow run `teamai contribute` or allow the Workflow `contribute` step to proceed.
+- Only after confirmation, write-back, relationship review, duplicate-title audit, and recall validation may the attended flow publish.
+- For a new independent Learning, the attended flow may run `teamai contribute` or allow the Workflow `contribute` step to proceed.
+- For a canonical update, never call `teamai contribute`. A maintainer applies the confirmed candidate with `vibotcode-teamai-learning update --apply`, reviews the Learning branch diff, runs `vibotcode-teamai-learning audit`, then separately approves commit and push.
 - A friction-reminder fallback follows the same phases before direct contribution.
 - When extracting from another Session, use `teamai session show <session> --source <source>` only to gather evidence; the current user must still confirm the candidate identity and scope.
 - Unattended flows may prepare and preserve a local candidate, but must stop before publication and report the confirmation still required.
