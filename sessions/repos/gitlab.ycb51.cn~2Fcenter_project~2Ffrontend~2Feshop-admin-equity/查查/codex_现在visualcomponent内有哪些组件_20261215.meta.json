@@ -1,0 +1,63 @@
+{
+  "agent": {
+    "v": 1,
+    "tool": {
+      "name": "codex"
+    },
+    "model": {
+      "requested": "gpt-5.6-sol",
+      "reported": "gpt-5.6-sol"
+    },
+    "team": {
+      "revision": "4f58e4037f471646d3708b39f2dd109ae35a5bd0",
+      "localChanges": false,
+      "selection": {
+        "scope": "project",
+        "primaryRole": "frontend",
+        "additionalRoles": [],
+        "projects": [
+          "frontend-pc"
+        ],
+        "inheritUserScope": false
+      }
+    },
+    "project": {
+      "commit": "a354f1247cb69dec5cb602e731e431de807c0d37",
+      "dirty": true
+    },
+    "teamai": "0.31.0",
+    "driver": "session",
+    "fingerprint": "78681a6af786da39d5ffa58a4b57f80320cc758d6bfcdba07b9986c543a3da91"
+  },
+  "origin": {
+    "platform": "codex",
+    "title": "现在VisualComponent内有哪些组件",
+    "author": "查查",
+    "cwd": ".",
+    "repoIdentity": "gitlab.ycb51.cn/center_project/frontend/eshop-admin-equity",
+    "createdAt": "2026-12-15T01:25:28.874Z",
+    "sessionId": "01a2774d-fa89-7311-9a30-395ab6697cbd"
+  },
+  "migration": {
+    "migratedAt": null,
+    "sourcePlatform": null,
+    "targetPlatform": null,
+    "fidelityScore": 1,
+    "degradations": []
+  },
+  "sync": {
+    "version": 1,
+    "pushedAt": "2026-12-15T01:32:19.263Z"
+  },
+  "status": "active",
+  "commits": {
+    "start": {
+      "commit": "a354f1247cb69dec5cb602e731e431de807c0d37",
+      "dirty": true
+    },
+    "end": {
+      "commit": "a354f1247cb69dec5cb602e731e431de807c0d37",
+      "dirty": true
+    }
+  }
+}
