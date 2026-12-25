@@ -1,0 +1,23 @@
+{
+  "origin": {
+    "platform": "codex",
+    "title": "在当前项目分支，如果我希望集成拓展不同的登录渠道，比如微信浏览器、小程序、上游给的授权code、直接传递过来的token",
+    "author": "查查",
+    "cwd": ".",
+    "repoIdentity": "gitlab.ycb51.cn/center_project/frontend/eshop-front-equity-mall",
+    "createdAt": "2026-12-24T02:23:30.105Z",
+    "sessionId": "01a2a5dc-5503-7642-8a1c-389ab7ce3338"
+  },
+  "migration": {
+    "migratedAt": null,
+    "sourcePlatform": null,
+    "targetPlatform": null,
+    "fidelityScore": 1,
+    "degradations": []
+  },
+  "sync": {
+    "version": 1,
+    "pushedAt": "2026-12-25T01:22:56.610Z"
+  },
+  "status": "active"
+}
