@@ -12,10 +12,10 @@ votes:
     last_recalled_at: 2026-12-06T05:50:49.200Z
     recalled_session_count: 1
   frontend/frontend-mcp:
-    recalled_count: 4
+    recalled_count: 6
     upvoted_count: 0
-    last_recalled_at: 2026-12-15T01:32:53.771Z
-    recalled_session_count: 3
+    last_recalled_at: 2026-12-25T07:48:01.349Z
+    recalled_session_count: 4
   vibotcode/teamai-v031-acceptance:
     recalled_count: 3
     upvoted_count: 0
@@ -41,9 +41,20 @@ votes:
     upvoted_count: 0
     last_recalled_at: 2026-12-15T01:32:53.771Z
     recalled_session_count: 1
+  前端多渠道登录体系设计-接入与排障-2026-12-25-5wl24v:
+    recalled_count: 2
+    upvoted_count: 0
+    last_recalled_at: 2026-12-25T07:48:01.349Z
+    recalled_session_count: 1
+  vibotcode/resource-provenance:
+    recalled_count: 2
+    upvoted_count: 0
+    last_recalled_at: 2026-12-25T07:48:01.349Z
+    recalled_session_count: 1
 deltas: {}
 deliveredSyncIds:
   - f46eaf0b-e1cc-45af-8004-4f0b3d6365cc
   - ef0000fc-2a29-47fe-bd23-05acb9fa99a1
   - 0effd165-4433-44ac-8dee-b8e8b6f6a284
   - e5b91263-49bc-47ce-8318-b94ddc40c9f5
+  - a0336d18-e9fa-4512-9544-4bdcd43479e2
